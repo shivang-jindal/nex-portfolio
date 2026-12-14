@@ -10,7 +10,7 @@ const projects=[
 {name:'reviewlab',num:'09',category:'quality',icon:'◇',tag:'CODE REVIEW',description:'Create a local review profile and produce cautious, explainable first-pass findings.'}
 ];
 const grid=document.querySelector('#project-grid');
-function render(filter){const shown=projects.filter(p=>filter==='all'||p.category===filter);grid.innerHTML=shown.map(p=>'<article class="project-card"><div class="card-top"><span class="project-number">'+p.num+' / 09</span><span class="project-icon">'+p.icon+'</span></div><h3>'+p.name+'</h3><p>'+p.description+'</p><div class="card-bottom"><span class="tag">'+p.tag+'</span><a class="card-link" href="https://github.com/shivang-jindal/'+p.name+'">Repository ↗</a></div></article>').join('')}
+function render(filter){const shown=projects.filter(p=>filter==='all'||p.category===filter);grid.innerHTML=shown.map(p=>'<article class="project-card"><div class="card-top"><span class="project-number">'+p.num+' / 09</span><span class="project-icon">'+p.icon+'</span></div><h3>'+p.name+'</h3><p>'+p.description+'</p><div class="card-bottom"><span class="tag">'+p.tag+'</span><a class="card-link" href="https://github.com/shivang-jindal/'+p.name+'" aria-label="'+p.name+' repository on GitHub">Repository ↗</a></div></article>').join('')}
 render('all');
 const filterButtons = [...document.querySelectorAll('.filter')];
 filterButtons.forEach(button => button.addEventListener('click', () => {
