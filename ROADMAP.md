@@ -15,6 +15,6 @@ During the first week of each month:
 - Record completed work, regressions, and the next maintenance focus.
 
 ## Current limits
-- The nine source repositories are public. Phase 3 changes, tagged GitHub releases, npm publication, and provider/network integrations are still pending account access or the launch checklist.
+- The nine source repositories are public and the Phase 3 changes are pushed with green CI. Tagged GitHub releases and npm publication are still pending, as are provider/network integrations that require account access.
 - ctxc and firstday use scoped npm names because their unscoped names are already occupied. Their CLI executable names remain unchanged.
 - Source links on the preview page point at the public repositories; verify them again after the Phase 3 push.
