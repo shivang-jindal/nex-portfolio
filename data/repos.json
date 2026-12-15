@@ -70,7 +70,8 @@
         "node": ">=20.11"
       },
       "license": "MIT"
-    }
+    },
+    "firebaseUrl": "https://biosphere-nex.web.app/"
   },
   {
     "name": "Chronos",
@@ -127,7 +128,8 @@
         "node": ">=20.11"
       },
       "license": "MIT"
-    }
+    },
+    "firebaseUrl": "https://chronos-nex.web.app/"
   },
   {
     "name": "claude-forge",
@@ -228,7 +230,8 @@
         "node": ">=20.11"
       },
       "license": "SEE LICENSE IN LICENSE"
-    }
+    },
+    "firebaseUrl": "https://collectflow-nex.web.app/"
   },
   {
     "name": "ctxc",
@@ -325,7 +328,8 @@
         "node": ">=20.11"
       },
       "license": "MIT"
-    }
+    },
+    "firebaseUrl": "https://cyberscape-nex.web.app/"
   },
   {
     "name": "dep-doctor",
@@ -629,7 +633,8 @@
         "node": ">=20.11"
       },
       "license": "MIT"
-    }
+    },
+    "firebaseUrl": "https://neuralcartographer-nex.web.app/"
   },
   {
     "name": "nex-portfolio",
@@ -999,7 +1004,8 @@
         "node": ">=20.11"
       },
       "license": "MIT"
-    }
+    },
+    "firebaseUrl": "https://quantumnexus-nex.web.app/"
   },
   {
     "name": "RenewRadar",
@@ -1060,7 +1066,8 @@
         "node": ">=20.11"
       },
       "license": "MIT"
-    }
+    },
+    "firebaseUrl": "https://renewradar-nex.web.app/"
   },
   {
     "name": "reviewlab",
@@ -1161,7 +1168,8 @@
         "node": ">=20.11"
       },
       "license": "MIT"
-    }
+    },
+    "firebaseUrl": "https://shipcheck-nex.web.app/"
   },
   {
     "name": "SiteSentinel",
@@ -1222,7 +1230,8 @@
         "node": ">=20.11"
       },
       "license": "MIT"
-    }
+    },
+    "firebaseUrl": "https://sitesentinel-nex.web.app/"
   },
   {
     "name": "snipci",
@@ -1325,7 +1334,8 @@
         "node": ">=20.11"
       },
       "license": "MIT"
-    }
+    },
+    "firebaseUrl": "https://syncfix-nex.web.app/"
   },
   {
     "name": "syspilot",

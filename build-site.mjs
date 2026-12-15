@@ -194,6 +194,7 @@ function factsHtml(r) {
     ['Created', r.created],
   ];
   if (r.homepage) facts.splice(1, 0, ['Homepage', `<a href="${esc(r.homepage)}" rel="noopener noreferrer">${esc(r.homepage)} ↗</a>`]);
+  if (r.firebaseUrl) facts.splice(2, 0, ['Firebase app', `<a href="${esc(r.firebaseUrl)}" rel="noopener noreferrer">${esc(r.firebaseUrl)} ↗</a>`]);
   if (p) {
     facts.push(['Package', p.name ? `<code>${esc(p.name)}</code>` : '—']);
     if (p.version) facts.push(['Version', esc(p.version)]);
@@ -220,7 +221,7 @@ function projectPage(r) {
 </section>
 <div class="wrap detail-layout"><article class="doc"><h2 id="overview">Repository details</h2>${doc}</article>
 <aside class="aside"><div class="aside-card"><h2>At a glance</h2>${factsHtml(r)}</div>
-<div class="aside-card"><h2>Links</h2><p><a class="button" href="${esc('https://github.com/' + r.fullName)}" rel="noopener noreferrer">Open on GitHub ↗</a></p>${r.homepage ? `<p><a class="button ghost" href="${esc(r.homepage)}" rel="noopener noreferrer">Live app ↗</a></p>` : ''}${r.homepage.includes('github.io') ? '<p class="notice small">Pages serves the static frontend. Features that need the Express API or a database need a backend deployment.</p>' : ''}<p><a class="button ghost" href="../index.html">← All repositories</a></p></div>
+<div class="aside-card"><h2>Links</h2><p><a class="button" href="${esc('https://github.com/' + r.fullName)}" rel="noopener noreferrer">Open on GitHub ↗</a></p>${r.homepage ? `<p><a class="button ghost" href="${esc(r.homepage)}" rel="noopener noreferrer">Live app (Pages) ↗</a></p>` : ''}${r.firebaseUrl ? `<p><a class="button ghost" href="${esc(r.firebaseUrl)}" rel="noopener noreferrer">Firebase app ↗</a></p>` : ''}${r.homepage.includes('github.io') ? '<p class="notice small">Pages serves the static frontend. Features that need the Express API or a database need a backend deployment.</p>' : ''}<p><a class="button ghost" href="../index.html">← All repositories</a></p></div>
 ${others.length ? `<div class="aside-card"><h2>More in ${esc(CATEGORIES[catKey])}</h2><ul class="plain">${others.map((x) => `<li><a href="../projects/${slug(x.name)}.html">${esc(x.name)}</a></li>`).join('')}</ul></div>` : ''}</aside></div>`;
   return page(`${r.name} — NEX Open Source`, body, tag(r), base);
 }
