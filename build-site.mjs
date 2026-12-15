@@ -161,7 +161,7 @@ function markdown(md) {
 }
 
 function header(base = './', active = '') {
-  const nav = [['index.html', 'Projects'], ['roadmap.html', 'Roadmap'], ['SUBDOMAINS.md', 'Subdomains'], ['index.html#feedback', 'Feedback']];
+  const nav = [['index.html', 'Projects'], ['roadmap.html', 'Roadmap'], ['subdomains.html', 'Subdomains'], ['index.html#feedback', 'Feedback']];
   return `<header class="topbar"><a class="brand" href="${base}index.html"><img class="brand-mark" src="${base}assets/nex-logo.svg" alt="NEX" width="38" height="38"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><nav aria-label="Main navigation">${nav.map(([href, text]) => `<a${href === active ? ' class="current"' : ''} href="${base}${href}">${text}</a>`).join('')}</nav></header>`;
 }
 
@@ -342,6 +342,21 @@ function roadmapPage() {
   return page('Roadmap — NEX Open Source', body, 'Release path, monthly maintenance and current limits for the NEX portfolio.');
 }
 
+function subdomainsPageHtml() {
+  const rows = repos.map((r) => `<tr><td><a href="./projects/${slug(r.name)}.html">${esc(r.name)}</a></td><td><code>${slug(r.name)}.YOUR-DOMAIN.example</code></td><td><a href="./cname/${slug(r.name)}.CNAME.example">template ↗</a></td></tr>`).join('');
+  const body = `<section class="detail-hero"><div class="wrap detail-hero-inner"><img class="detail-logo" src="./assets/nex-logo.svg" alt="NEX brand mark" width="96" height="96"><div><p class="eyebrow">PORTFOLIO / LINKING</p><h1>Subdomains</h1><p class="lead">Every repository already has a GitHub Pages path. Custom subdomains are prepared as templates, ready for DNS.</p></div></div></section>
+<div class="wrap detail-layout"><article class="doc">
+<h2 id="paths">Working links today</h2>
+<p>Each project page is live at <code>https://shivang-jindal.github.io/nex-portfolio/projects/&lt;project-slug&gt;.html</code>. Use these links now — no DNS needed.</p>
+<h2 id="dns">When you own a domain</h2>
+<ol><li>Add a wildcard CNAME <code>*.YOUR-DOMAIN.example → shivang-jindal.github.io.</code></li><li>Enable Pages from <code>main</code> / root in the repository that will serve a subdomain.</li><li>Rename the matching <code>cname/&lt;slug&gt;.CNAME.example</code> template to <code>CNAME</code> and place it in that repository.</li><li>Set the custom domain in Settings → Pages and wait for DNS verification.</li></ol>
+<h2 id="map">Proposed map</h2>
+<div class="table-wrap"><table><thead><tr><th>Project</th><th>Proposed subdomain</th><th>CNAME template</th></tr></thead><tbody>${rows}</tbody></table></div>
+<p><a class="button" href="./SUBDOMAINS.md">Full source notes ↗</a></p>
+</article><aside class="aside"><div class="aside-card"><h2>At a glance</h2><dl class="fact-grid"><div class="fact"><dt>Working paths</dt><dd>${repos.length}</dd></div><div class="fact"><dt>CNAME templates</dt><dd>${repos.length}</dd></div><div class="fact"><dt>DNS required</dt><dd>Only for custom domains</dd></div></dl></div><div class="aside-card"><h2>Back</h2><p><a class="button ghost" href="./index.html">← All repositories</a></p></div></aside></div>`;
+  return page('Subdomains — NEX Open Source', body, 'GitHub Pages paths and prepared CNAME templates for every NEX repository.');
+}
+
 // --- write everything ---
 mkdirSync(join(root, 'assets'), { recursive: true });
 mkdirSync(join(root, 'projects'), { recursive: true });
@@ -350,6 +365,7 @@ writeFileSync(join(root, 'assets', 'nex-logo.svg'), LOGO);
 writeFileSync(join(root, 'favicon.svg'), LOGO);
 writeFileSync(join(root, 'index.html'), homePage());
 writeFileSync(join(root, 'roadmap.html'), roadmapPage());
+writeFileSync(join(root, 'subdomains.html'), subdomainsPageHtml());
 for (const r of repos) writeFileSync(join(root, 'projects', `${slug(r.name)}.html`), projectPage(r));
 writeFileSync(join(root, 'SUBDOMAINS.md'), subdomainsPage());
 writeFileSync(join(root, 'README.md'), readmePage());
@@ -357,4 +373,4 @@ for (const r of repos) writeFileSync(join(root, 'cname', `${slug(r.name)}.CNAME.
 for (const stale of ['app.js', 'style.css']) {
   try { rmSync(join(root, stale)); } catch { /* already removed */ }
 }
-console.log(`built ${repos.length + 2} HTML pages + ${repos.length} CNAME templates`);
+console.log(`built ${repos.length + 3} HTML pages + ${repos.length} CNAME templates`);

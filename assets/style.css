@@ -126,6 +126,10 @@ img { max-width: 100%; }
 .doc h3 { margin-top: 34px; font-size: 21px; }
 .doc p, .doc li { color: #d3e2d5; }
 .doc a { color: var(--green-bright); }
+.doc a.button { color: #041006; }
+.doc a.button:hover { color: #041006; }
+.doc a.button.ghost { color: var(--green-bright); background: transparent; }
+.doc a.button.ghost:hover { color: #86efac; }
 .doc code { font: 13px var(--mono); background: rgba(34,197,94,.1); padding: 2px 5px; border-radius: 4px; color: #b7f7c9; }
 .inline-img { max-height: 22px; vertical-align: middle; }
 .doc pre.code {

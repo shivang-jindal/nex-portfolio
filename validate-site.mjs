@@ -9,7 +9,7 @@ const repos = JSON.parse(readFileSync(join(root, 'data', 'repos.json'), 'utf8'))
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const errors = [];
 
-const html = ['index.html', 'roadmap.html', ...readdirSync(join(root, 'projects')).filter((f) => f.endsWith('.html')).map((f) => `projects/${f}`)];
+const html = ['index.html', 'roadmap.html', 'subdomains.html', ...readdirSync(join(root, 'projects')).filter((f) => f.endsWith('.html')).map((f) => `projects/${f}`)];
 for (const file of html) {
   const text = readFileSync(join(root, file), 'utf8');
   if (!Buffer.from(text, 'utf8').equals(readFileSync(join(root, file)))) errors.push(`${file}: invalid UTF-8`);
