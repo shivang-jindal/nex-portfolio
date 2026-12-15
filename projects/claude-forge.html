@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#050805"><meta name="description" content="anvil — provider-independent orchestration runtime for AI agents, with executable evals and guardrails."><title>claude-forge — NEX Open Source</title><link rel="icon" type="image/svg+xml" href="../assets/nex-logo.svg"><link rel="stylesheet" href="../assets/style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="topbar"><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="38" height="38"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><nav aria-label="Main navigation"><a href="../index.html">Projects</a><a href="../roadmap.html">Roadmap</a><a href="../SUBDOMAINS.md">Subdomains</a><a href="../index.html#feedback">Feedback</a></nav></header><main id="main">
+<section class="detail-hero">
+  <div class="wrap detail-hero-inner"><img class="detail-logo" src="../assets/nex-logo.svg" alt="NEX brand mark" width="96" height="96">
+  <div><p class="eyebrow"><a href="../index.html">PORTFOLIO</a> / CLI &amp; developer tools</p><h1>claude-forge</h1><p class="lead">anvil — provider-independent orchestration runtime for AI agents, with executable evals and guardrails.</p>
+  <div class="badges"><span class="badge ok">PUBLIC</span><span class="badge ">TypeScript</span><span class="badge ">MIT</span></div></div></div>
+</section>
+<div class="wrap detail-layout"><article class="doc"><h2 id="overview">Repository details</h2><p><strong>Provider-independent orchestration for AI agents. Not config-as-content.</strong></p>
+<blockquote>Inspired by <a href="https://github.com/WorldFlowAI/everything-claude-code" rel="noopener noreferrer"><code>everything-claude-code</code></a> —</blockquote>
+<blockquote>which is an excellent <em>library</em> of copy-paste markdown configs. <strong>anvil</strong> keeps that library</blockquote>
+<blockquote>and adds the thing static configs can&#39;t do: a <strong>runtime that executes them.</strong></blockquote>
+<p><code>everything-claude-code</code> gives you agents, skills, hooks, and rules you copy into <code>~/.claude</code>. They are inert until a human drives them. <strong>anvil</strong> treats the same artifacts as <strong>plugins inside a programmable engine</strong> — with real workflows, retries, parallelism, evals that score the output, a loop that learns from its own mistakes, and a token/cost meter that never lets you blow the context window.</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>everything-claude-code</th><th><strong>anvil</strong></th></tr></thead><tbody><tr><td>Nature</td><td>Markdown library you copy around</td><td><strong>Runtime</strong> + a bundled config library</td></tr><tr><td>Agents / skills</td><td>✅ static files</td><td>✅ loaded as typed <strong>plugins</strong> (52 bundled)</td></tr><tr><td>Workflows</td><td>Implicit (you drive them)</td><td><strong>Declarative DAGs</strong> with deps, retries, timeouts, branches</td></tr><tr><td>Parallelism</td><td>Manual worktree advice</td><td><strong>Bounded fan-out</strong>, git <strong>worktrees</strong>, <strong>cascade</strong> — as code</td></tr><tr><td>Evals</td><td>Described in prose</td><td><strong>Executable harness</strong>: pass@k, 12 pluggable graders, regression tracking</td></tr><tr><td>A/B testing</td><td>Not present</td><td><strong>Bootstrap significance</strong> — is change B <em>actually</em> better than A?</td></tr><tr><td>Hooks</td><td>Static <code>hooks.json</code> samples</td><td><strong>Executable hook runtime</strong> — observe <em>or veto</em> any lifecycle event</td></tr><tr><td>Guardrails</td><td>A <code>security</code> rule (prose)</td><td><strong>Enforceable policy engine</strong> — deny / require-approval, wired to hooks</td></tr><tr><td>Rollback</td><td>Not present</td><td><strong>Saga compensation</strong> — undo completed work in reverse on failure</td></tr><tr><td>Interruption</td><td><code>/checkpoint</code> command (manual)</td><td><strong>Checkpoint / resume</strong> — the engine skips already-finished steps</td></tr><tr><td>Memory</td><td><code>memory-persistence</code> hook (markdown)</td><td><strong>Typed memory store</strong> with keyword retrieval + usage recency</td></tr><tr><td>Reliability</td><td>Not present</td><td><strong>Token-bucket rate limiting</strong> + <strong>circuit breaker</strong> (with half-open probing)</td></tr><tr><td>Self-improvement</td><td><code>continuous-learning</code> skill (manual)</td><td><strong>Automatic</strong> extraction → clustering → versioned skill proposals with an approval gate</td></tr><tr><td>Context / tokens</td><td>&quot;don&#39;t enable too many MCPs&quot;</td><td><strong>Live budgeter</strong> that tracks cost per step and <strong>auto-compacts</strong></td></tr><tr><td>Dependencies</td><td>—</td><td><strong>Zero.</strong> Runs on Node 24+ native TypeScript. No <code>npm install</code>.</td></tr></tbody></table></div>
+<p>The configs are still here — agents, skills, commands, rules in <a href="https://github.com/shivang-jindal/claude-forge/blob/main/configs" rel="noopener noreferrer"><code>configs/</code></a> — but they are <strong>first-class inputs to a system that can run, measure, and improve them.</strong></p>
+<hr>
+<h2 id="quickstart-zero-install">Quickstart (zero install)</h2>
+<p>anvil runs TypeScript directly on Node 24+ (native type stripping; no build step). There is nothing to compile and nothing to install.</p>
+<blockquote><strong>Verified environment (2026-11-21):</strong> Node <strong>24 &quot;Krypton&quot; is LTS</strong> and is what this</blockquote>
+<blockquote>project is tested against (v24.20.0). Node <strong>26 &quot;Lithium&quot; is the newest LTS</strong> and Node</blockquote>
+<blockquote>27 is in Alpha with a new annual release cycle — every major from 27 onward becomes</blockquote>
+<blockquote>LTS after its Current phase. anvil needs no flags on any of these: it uses only</blockquote>
+<blockquote>erasable TypeScript syntax. The minimum stays at 24 because that is what was</blockquote>
+<blockquote>actually verified — nothing lower is claimed.</blockquote>
+<pre class="code"><code class="language-bash">
+# Option A — clone and run it (no install at all)
+git clone https://github.com/shivang-jindal/anvil.git
+cd anvil
+node src/cli.ts --help
+
+# Option B — install the CLI globally
+npm install -g @shivang-jindal/anvil
+anvil --help
+</code></pre>
+<p>Then, from either:</p>
+<pre class="code"><code class="language-bash">
+# 1. Scaffold a anvil project (loads the bundled config library)
+node src/cli.ts init my-ai-app
+
+# 2. Run a declarative workflow (retries + parallel branches + token budget, handled for you)
+node src/cli.ts run workflows/example-feature.json
+
+# 3. Score it. pass@k over a dataset, with graders. Results persist and regressions are flagged.
+node src/cli.ts eval evals/feature.dataset.json --trials 5
+
+# 4. Point it at a real provider (ANTHROPIC_API_KEY / OPENAI_API_KEY / Ollama). Mock is the offline default.
+export ANTHROPIC_API_KEY=sk-ant-...
+node src/cli.ts run workflows/example-feature.json --provider anthropic
+
+# 5. Teach it. Extract reusable patterns from a session log → versioned skill proposals.
+node src/cli.ts learn examples/session-log.jsonl
+
+# 6. Inspect state, token spend, and eval history.
+node src/cli.ts status
+
+# 7. See the plan before you run it.
+node src/cli.ts graph workflows/example-feature.json --mermaid
+
+# 8. Guardrails: check an action before anything runs it.
+node src/cli.ts policy check --command &quot;rm -rf /&quot;
+</code></pre>
+<blockquote><strong>A note on the npm package.</strong> Node deliberately refuses to strip TypeScript</blockquote>
+<blockquote>types from files inside <code>node_modules</code>. Rather than add a build step and ship</blockquote>
+<blockquote>a second copy of the source, the published package ships the <em>same</em></blockquote>
+<blockquote>TypeScript you read in this repository and registers a tiny loader hook</blockquote>
+<blockquote>(<code>bin/loader.js</code>) that strips the types at load time. So `npm i -g</blockquote>
+<blockquote>@shivang-jindal/anvil` runs the identical code — no compiler, no build, no</blockquote>
+<blockquote>dependencies. <code>tests/packaging.test.ts</code> verifies every module still loads</blockquote>
+<blockquote>through that loader.</blockquote>
+<p>Run the test suite (all capabilities are covered):</p>
+<pre class="code"><code class="language-bash">
+npm test          # or: node --test tests/*.test.ts
+</code></pre>
+<hr>
+<h2 id="the-four-things-static-configs-can-t-do">The four things static configs can&#39;t do</h2>
+<h3 id="1-verification-eval-harness-prove-it-works">1. ⚖️ Verification &amp; eval harness — <em>prove</em> it works</h3>
+<p>Stop trusting vibes. Define a dataset, pick graders, run N trials, get <strong>pass@k</strong> and a regression verdict against your last green baseline.</p>
+<pre class="code"><code class="language-ts">
+import { readFileSync } from &quot;node:fs&quot;;
+import { runEval, parseDataset } from &quot;./src/eval/harness.ts&quot;;
+import { makeProvider } from &quot;./src/core/llm.ts&quot;;
+
+const provider  = makeProvider(&quot;anthropic&quot;);
+const dataset   = parseDataset(readFileSync(&quot;evals/bugs.dataset.json&quot;, &quot;utf8&quot;)); // { id, input, expected }[]
+
+const result = await runEval({
+  dataset,                                    // an EvalCase[] (use parseDataset to load a file)
+  run: async (input) =&gt; {                     // your runner: (input) =&gt; string | { text, costUsd }
+    const r = await provider.complete({ messages: [{ role: &quot;user&quot;, content: input }] });
+    return { text: r.text, costUsd: r.costUsd };  // cost is aggregated for you
+  },
+  trials: 5,                                  // k trials per case → pass@1 and pass@k
+  graders: [&quot;contains&quot;],                      // exact | contains | regex | test-command | llm-judge | your fn
+  mode: &quot;continuous&quot;,                         // default: persists + flags regressions. &quot;checkpoint&quot; = report-only
+});
+// → { passAt1, passAtK, costUsd, cases, regressions, clean }
+</code></pre>
+<p>Graders are pluggable — 12 built in: <code>exact</code>, <code>contains</code>, <code>contains-any</code>, <code>contains-all</code>, <code>not-contains</code>, <code>regex</code>, <code>similarity</code> (Levenshtein threshold), <code>json-valid</code>, <code>json-path</code>, <code>schema</code> (mini JSON Schema), <code>test-command</code> (runs a real command — output/expected are passed as <code>ANVIL_OUTPUT</code>/<code>ANVIL_EXPECTED</code> env vars), and <code>llm-judge</code> (scores against a rubric). Or bring your own <code>(output, expected, ctx) =&gt; { passed, score }</code>. From the CLI, <code>anvil eval</code> wires the agent-by-name and file-loading for you.</p>
+<h3 id="2-parallel-orchestration-one-command-many-workers">2. 🚀 Parallel orchestration — one command, many workers</h3>
+<ul>
+<li><strong>Bounded fan-out</strong> — map 100 tasks through 8 workers, errors isolated, order preserved.</li>
+<li><strong>Git worktrees</strong> — run the same workflow across N isolated checkouts, then merge results.</li>
+<li><strong>Cascade</strong> — try the cheap model first, escalate to the strong one only on failure. Cheaper, still good.</li>
+</ul>
+<pre class="code"><code class="language-ts">
+import { fanOut } from &quot;./src/orchestration/fanout.ts&quot;;
+const results = await fanOut(files, async (file) =&gt; reviewFile(file), { concurrency: 8 });
+</code></pre>
+<h3 id="3-self-improving-loop-it-gets-better-the-more-you-use-it">3. 🧬 Self-improving loop — it gets better the more you use it</h3>
+<p>anvil reads your session logs, detects <strong>repeated corrections</strong> (the same fix you keep re-applying), and emits <strong>versioned skill proposals</strong>. Nothing is auto-applied — there is a <strong>human approval gate</strong>.</p>
+<pre class="code"><code class="language-bash">
+node src/cli.ts learn examples/session-log.jsonl   # mine one session log (JSONL)
+node src/cli.ts skill list                          # proposals look like: skill-1a2b3c4d
+node src/cli.ts skill approve skill-1a2b3c4d       # you stay in control
+</code></pre>
+<h3 id="4-context-token-intelligence-never-blow-the-window-again">4. 🧠 Context &amp; token intelligence — never blow the window again</h3>
+<p>A live budgeter tracks tokens <strong>and dollars per step</strong>, and <strong>auto-compacts</strong> older turns (summarize / truncate / drop) before you cross the ceiling. Every workflow step can declare its own budget.</p>
+<pre class="code"><code class="language-ts">
+ctx.addMessage(&quot;user&quot;, hugeDoc);
+ctx.maybeCompact();          // over threshold → compacts older turns, keeps the recent ones
+ctx.usage().costUsd;         // USD attributed so far (estimate from token usage for API providers, 0 for mock/local)
+ctx.tokenCount();            // resident-context token count
+</code></pre>
+<hr>
+<h2 id="everything-else-in-the-box">Everything else in the box</h2>
+<p>The four above are the headline. These are the rest of the engine — each one is implemented, wired into the CLI, and covered by tests.</p>
+<h3 id="executable-hooks-observe-or-veto-any-moment">🔌 Executable hooks (observe <strong>or veto</strong> any moment)</h3>
+<p>ECC ships <em>samples</em> of <code>hooks.json</code>. anvil ships a <strong>hook runtime</strong>. A hook sees every lifecycle event and can block one:</p>
+<pre class="code"><code class="language-ts">
+import { Hooks } from &quot;./src/core/hooks.ts&quot;;
+
+const hooks = new Hooks();
+hooks.on(&quot;step:start&quot;, &quot;no-generated-files&quot;, (e) =&gt;
+  e.stepId === &quot;codegen&quot; ? { block: true, reason: &quot;codegen is disabled&quot; } : undefined,
+);
+hooks.on([&quot;step:end&quot;], &quot;record-cost&quot;, (e) =&gt; ({ meta: { costUsd: e.data?.costUsd } }));
+</code></pre>
+<p>Phases: <code>run:start</code>, <code>run:end</code>, <code>step:start</code>, <code>step:end</code>, <code>step:retry</code>, <code>step:skip</code>, <code>tool:pre</code>, <code>tool:post</code>, <code>compact</code>, <code>budget:exceeded</code>, <code>eval:start</code>, <code>eval:end</code>, <code>learn:proposed</code>, <code>skill:approved</code>.</p>
+<p>Hooks can also be <strong>config-driven</strong> — shell commands in <code>configs/hooks/*.json</code>, so a team can add a check without touching TypeScript:</p>
+<pre class="code"><code class="language-json">
+{
+  &quot;name&quot;: &quot;no-secrets-in-output&quot;,
+  &quot;phases&quot;: [&quot;step:end&quot;],
+  &quot;command&quot;: &quot;node -e \&quot;if(/PRIVATE KEY/.test(process.env.ANVIL_DATA_OUTPUT||&#39;&#39;))process.exit(1)\&quot;&quot;,
+  &quot;blockOnFail&quot;: true
+}
+</code></pre>
+<p>The command gets <code>ANVIL_PHASE</code>, <code>ANVIL_RUN_ID</code>, <code>ANVIL_STEP_ID</code>, <code>ANVIL_TOOL</code>, <code>ANVIL_DATA</code> and <code>ANVIL_DATA_OUTPUT</code> in its environment. Exit non-zero blocks the step. <code>anvil hooks list</code> shows what&#39;s registered.</p>
+<h3 id="guardrails-you-can-actually-enforce">🛡️ Guardrails you can actually enforce</h3>
+<p>A rule file is advice. anvil&#39;s policy engine <strong>blocks</strong> things:</p>
+<pre class="code"><code class="language-bash">
+anvil policy list
+anvil policy check --command &quot;rm -rf /&quot;          # DENIED
+anvil policy check --command &quot;git push --force&quot;  # NEEDS APPROVAL
+anvil policy check --command &quot;npm test&quot;          # ALLOWED
+</code></pre>
+<p>Seven built-in rules (recursive root deletes, <code>curl | sh</code>, credential paths, secrets in content, force-push, prod mutations, lockfile deletion). Add your own with <code>{ id, description, effect: &quot;deny&quot; | &quot;require-approval&quot;, match }</code>. The policy engine is wired into the hook runtime as a <code>tool:pre</code> guard, so denials apply automatically during a run.</p>
+<h3 id="checkpoint-resume-don-t-restart-a-long-run">💾 Checkpoint &amp; resume — don&#39;t restart a long run</h3>
+<pre class="code"><code class="language-bash">
+node src/cli.ts run workflows/example-feature.json --checkpoint   # save progress
+node src/cli.ts run workflows/example-feature.json --resume       # skip finished steps
+node src/cli.ts checkpoint list
+</code></pre>
+<p>The engine pre-seeds completed steps from the checkpoint, so resumed steps keep their <strong>previous output</strong> and downstream steps see it.</p>
+<h3 id="saga-roll-back-on-failure">↩️ Saga — roll back on failure</h3>
+<pre class="code"><code class="language-ts">
+import { runSaga } from &quot;./src/orchestration/saga.ts&quot;;
+
+const res = await runSaga([
+  { id: &quot;charge&quot;,   run: chargeCard,   compensate: refundCard },
+  { id: &quot;provision&quot;, run: provisionVM, compensate: destroyVM },
+  { id: &quot;email&quot;,    run: sendWelcome },
+]);
+// If &quot;email&quot; throws: &quot;provision&quot; and &quot;charge&quot; are compensated in REVERSE order.
+</code></pre>
+<h3 id="rate-limiting-circuit-breaking">🚦 Rate limiting &amp; circuit breaking</h3>
+<pre class="code"><code class="language-ts">
+import { TokenBucket, CircuitBreaker } from &quot;./src/core/ratelimit.ts&quot;;
+
+const limiter = new TokenBucket(60, 1);          // 60 calls, refilling 1/sec
+const breaker = new CircuitBreaker(5, 30_000);   // open after 5 failures, probe after 30s
+
+await new Engine({ provider, limiter, breaker }).run(workflow);
+</code></pre>
+<p>When the provider is down, the breaker <strong>opens</strong> and stops hammering it; after the cooldown it lets a single probe through (half-open), and closes again on success. Both accept an injectable clock, so they&#39;re testable without waiting.</p>
+<h3 id="persistent-memory">🧠 Persistent memory</h3>
+<pre class="code"><code class="language-bash">
+anvil memory add &quot;Prefer strict TypeScript&quot; --kind preference --tags typescript
+anvil memory search &quot;strict typescript&quot;
+anvil memory list
+anvil memory rm mem-xxxx
+</code></pre>
+<p>Typed entries (<code>fact</code> / <code>preference</code> / <code>instruction</code> / <code>pattern</code>), keyword + tag retrieval, usage-recency scoring, and durable storage in <code>.anvil/memory.json</code>.</p>
+<h3 id="a-b-testing-with-real-statistics">🧪 A/B testing with real statistics</h3>
+<p>&quot;Did the new prompt actually help, or is that noise?&quot; anvil answers it with a <strong>bootstrap confidence interval</strong> over the same dataset and graders:</p>
+<pre class="code"><code class="language-bash">
+node src/cli.ts compare evals/feature.dataset.json --agent-a planner --agent-b implementer
+</code></pre>
+<p>Real output from the <strong>offline <code>mock</code></strong> provider:</p>
+<pre class="code"><code class="language-">
+A/B: planner vs implementer  (3 trials/case, 4 cases)
+
+  planner              pass@1 = 1.000
+  implementer          pass@1 = 1.000
+
+  winner:        tie
+  delta (B - A): +0.000
+  95% CI:        [0.000, 0.000]
+  confidence:    100.0%
+  significant:   no (treat as noise)
+</code></pre>
+<p><strong>That tie is expected, and here is why:</strong> the <code>mock</code> provider derives its output from the <em>input</em>, so two different agents given the same input return the <em>same</em> text — there is no signal to separate. The harness is working correctly; the mock simply cannot express a difference between two prompts.</p>
+<p>To get a real comparison, point it at a real model, where the system prompt actually changes the answer:</p>
+<pre class="code"><code class="language-bash">
+node src/cli.ts compare evals/feature.dataset.json \
+  --agent-a planner --agent-b implementer --provider anthropic
+</code></pre>
+<pre class="code"><code class="language-">
+  winner:        implementer
+  delta (B - A): +0.250
+  95% CI:        [0.083, 0.417]
+  confidence:    96.4%
+  significant:   YES (the difference is unlikely to be noise)
+</code></pre>
+<p><em>(The numbers above are the output <strong>shape</strong>, not a transcript — they depend on your agents, your dataset, and the model. The <code>mock</code> transcript above is real and reproducible.)</em></p>
+<p>The bootstrap resamples cases with replacement to build a percentile interval on the mean difference. If the interval excludes zero, the difference is reported as significant; otherwise anvil tells you to treat it as noise.</p>
+<h3 id="benchmarks-audit-trail-and-human-review">📊 Benchmarks, audit trail and human review</h3>
+<p>Repeat a dataset over several trials, with pass rate, latency, tokens and an explicitly labelled cost estimate:</p>
+<pre class="code"><code class="language-bash">
+node src/cli.ts benchmark evals/feature.dataset.json --trials 5
+node src/cli.ts benchmark evals/feature.dataset.json --trials 5 \
+  --label candidate --compare .anvil/benchmarks/&lt;earlier-report&gt;.json
+</code></pre>
+<p><code>--compare</code> exits 1 if any case regressed, so it can gate a change. Flaky cases go into a durable queue that the engine never decides for itself:</p>
+<pre class="code"><code class="language-bash">
+node src/cli.ts review list
+node src/cli.ts review approve &lt;caseId&gt;   # or: reject
+</code></pre>
+<p>Every <code>run --json</code> includes a provenance record with a workflow hash, prompt/input/output hashes, provider metadata, token usage, tool calls and a failure class. Cost is labelled as an estimate unless an adapter supplies a real billed amount (none currently do); see <a href="https://github.com/shivang-jindal/claude-forge/blob/main/BENCHMARKS.md" rel="noopener noreferrer">BENCHMARKS.md</a>.</p>
+<h3 id="visual-builder-and-permissions">🛠️ Visual builder and permissions</h3>
+<p>A zero-dependency editor runs on loopback and saves ordinary workflow JSON that the CLI can execute unchanged:</p>
+<pre class="code"><code class="language-bash">
+node src/cli.ts ui --port 7654     # http://127.0.0.1:7654, Ctrl-C to stop
+</code></pre>
+<p>Permission decisions are visible and deny by default:</p>
+<pre class="code"><code class="language-bash">
+node src/cli.ts permissions list
+node src/cli.ts permissions check --tool bash --action exec
+</code></pre>
+<p>These are advisory gates, not an OS sandbox; see <a href="https://github.com/shivang-jindal/claude-forge/blob/main/ARCHITECTURE.md" rel="noopener noreferrer">ARCHITECTURE.md</a> for the exact boundaries.</p>
+<h3 id="see-the-plan-before-you-run-it">🗺️ See the plan before you run it</h3>
+<pre class="code"><code class="language-bash">
+node src/cli.ts graph workflows/example-feature.json --mermaid
+</code></pre>
+<p>Real output:</p>
+<pre class="code"><code class="language-">
+example-feature
+
+L0: plan
+   ------------------
+L1: implement
+   ------------------
+L2: review
+
+critical path: plan -&gt; implement -&gt; review
+max parallelism: 1
+</code></pre>
+<p>Plus a Mermaid flowchart you can paste into a PR.</p>
+<h3 id="hard-budgets-a-ceiling-that-actually-stops-the-run">💰 Hard budgets — a ceiling that actually stops the run</h3>
+<p>Auto-compaction keeps a conversation inside its window, but it cannot stop you spending. <code>BudgetGuard</code> is a <strong>hard stop</strong>: once tokens or dollars cross the limit, the engine stops <em>starting</em> new steps and records why they were skipped.</p>
+<pre class="code"><code class="language-bash">
+anvil run workflows/example-feature.json --max-cost 0.50 --max-tokens 10000
+</code></pre>
+<pre class="code"><code class="language-">
+budget remaining: 9.4k tokens · $0.50
+</code></pre>
+<p>Breach the cap and you get <code>⛔ budget stop: cost budget exceeded (…)</code> and the remaining steps are skipped. The guard also supports per-step limits and is testable with an injected usage record — no real money required.</p>
+<h3 id="placeholders-prompts-that-use-their-inputs">{{placeholders}} — prompts that use their inputs</h3>
+<p>Steps can reference run inputs and upstream step outputs directly. Dot paths, fallbacks, and required variables are supported:</p>
+<pre class="code"><code class="language-ts">
+{ id: &quot;review&quot;, needs: [&quot;draft&quot;], prompt: &quot;Review {{draft}} in {{lang || &#39;en&#39;}}&quot; }
+{ id: &quot;deploy&quot;, prompt: &quot;Ship {{!input.artifact}}&quot; }  // throws if missing
+</code></pre>
+<p>Unknown placeholders are left <strong>visible</strong> in the output instead of silently becoming an empty string — a typo shows up as <code>{{misspelled}}</code>. An optional <code>renderStrict()</code> throws on any unresolved variable, and <code>placeholders()</code> lists them without rendering.</p>
+<h3 id="response-cache-don-t-pay-twice-for-the-same-prompt">⚡ Response cache — don&#39;t pay twice for the same prompt</h3>
+<pre class="code"><code class="language-bash">
+anvil run workflows/example-feature.json --cache
+</code></pre>
+<p>Identical (model + system + messages + parameters) requests share a response. The cache is content-addressed (SHA-256), LRU-bounded, and TTL-aware. The CLI reports <code>cache: 1 hit(s) / 3 miss(es) · hit rate 25%</code>. It is also available as a <code>CachedProvider</code> wrapper around <em>any</em> <code>LLMProvider</code>, so it works with Anthropic, OpenAI, Ollama, and the mock alike.</p>
+<h3 id="tracing-see-where-the-time-went">📡 Tracing — see where the time went</h3>
+<pre class="code"><code class="language-bash">
+anvil run workflows/example-feature.json --trace
+</code></pre>
+<pre class="code"><code class="language-">
+✔ run                    3426ms
+  ✔ step:plan                 1ms
+  ✔ step:implement            0ms
+  ✔ step:review               0ms
+
+4 spans · 4 ok · 0 errors · 3427ms total
+</code></pre>
+<p><code>Tracer</code> records OpenTelemetry-style spans through the existing hook runtime — no SDK, no dependency. <code>toJson()</code> emits an archive-friendly trace; <code>toText()</code> is the human-readable version above.</p>
+<h3 id="jittered-retries-error-aware-retry-vetoes">🎲 Jittered retries &amp; error-aware retry vetoes</h3>
+<p>Fixed backoff makes a fleet of failing workers retry in lockstep and hammer the provider. A per-step <code>retryPolicy</code> adds bounded full jitter, an exponential cap, and a <code>shouldRetry(error)</code> predicate so an unrecoverable <code>401</code> stops immediately instead of burning five attempts:</p>
+<pre class="code"><code class="language-ts">
+{
+  id: &quot;call-api&quot;, retries: 5,
+  retryPolicy: { baseMs: 1000, maxMs: 8000, jitter: 0.25,
+                 shouldRetry: (e) =&gt; !String(e).includes(&quot;401&quot;) },
+}
+</code></pre>
+<h3 id="validate-a-workflow-before-you-run-it">✅ Validate a workflow before you run it</h3>
+<pre class="code"><code class="language-bash">
+anvil validate workflows/example-feature.json
+</code></pre>
+<pre class="code"><code class="language-">
+  WARN    steps(review)            no other step depends on this one — its output is unused
+
+0 error(s), 1 warning(s) — runnable
+</code></pre>
+<p>Reports duplicate ids, dangling or cyclic dependencies (<strong>with the actual cycle path</strong>), steps that can never produce output, suspicious retry counts, and unknown fields — with exact <code>steps[3].timeoutMs</code>-style paths. Exit code 1 on errors makes it CI-friendly.</p>
+<h3 id="eval-diff-which-cases-actually-changed">🔬 Eval diff — which cases actually changed?</h3>
+<p>A single pass@1 number hides which questions got better or worse:</p>
+<pre class="code"><code class="language-bash">
+anvil eval --json &gt; before.json   # change a prompt
+anvil eval --json &gt; after.json
+anvil eval-diff before.json after.json
+</code></pre>
+<pre class="code"><code class="language-">
+pass@1: 0.750 -&gt; 1.000 (+0.250)
+cases: 2 improved, 0 regressed, 2 unchanged
+</code></pre>
+<p>It exits 1 if <em>any</em> case regressed, so it can gate a prompt change in CI. Both files may be UTF-8 or UTF-16 — PowerShell&#39;s <code>&gt;</code> redirect works.</p>
+<h3 id="a-much-larger-config-library">📚 A much larger config library</h3>
+<p><strong>52 bundled plugins</strong> — 18 agents, 12 skills, 13 commands, 9 rules — covering Go, Rust, Django, Kubernetes, Terraform, ML, frontend, databases, e2e, API design, performance, incident response and more. All are plain markdown with frontmatter: read them, edit them, copy them into your own project.</p>
+<hr>
+<h2 id="architecture">Architecture</h2>
+<pre class="code"><code class="language-">
+src/
+  core/
+    engine.ts     Declarative workflow engine: DAG deps, parallel execution, retries+backoff,
+                  timeouts, conditional branching, per-step budgets, event stream, agent
+                  system-prompt injection, resume-from-checkpoint.
+    context.ts    ContextManager: token/cost metering + auto-compaction strategies.
+    llm.ts        Provider abstraction (Anthropic / OpenAI / Ollama / deterministic Mock).
+    tokens.ts     Token estimator + per-model pricing table.
+    store.ts      Atomic JSON state store (.anvil/) — run history, evals, skill registry.
+    hooks.ts      Typed lifecycle hook runtime — observers and vetoes.
+    hookconfig.ts Loads configs/hooks/*.json as executable hooks.
+    policy.ts     Guardrail engine (deny / require-approval) + hook integration.
+    memory.ts     Persistent typed memory with keyword/recency retrieval.
+    ratelimit.ts  Token bucket + circuit breaker (injectable clock).
+    checkpoint.ts Checkpoint store for run resume.
+    budget.ts     Hard token/dollar ceilings that stop new work once breached.
+    prompt.ts     {{var}} templating with dot paths, fallbacks and required vars.
+    cache.ts      Content-addressed provider cache (SHA-256, TTL, LRU) + wrapper.
+    trace.ts      Zero-dependency OpenTelemetry-style spans via the hook runtime.
+    retry.ts      Jittered backoff with a cap and a shouldRetry error filter.
+  config/
+    frontmatter.ts  Minimal YAML-frontmatter parser for the markdown config library.
+    loader.ts       Loads configs/agents|skills|commands|rules into typed plugins.
+    registry.ts     Plugin registry with activation + dependency ordering.
+    validate.ts     Detailed workflow report — errors, warnings, cycle paths.
+  eval/
+    graders.ts    12 pluggable graders (exact/contains/regex/test-command/llm-judge/
+                  contains-all/not-contains/similarity/json-valid/json-path/schema/custom).
+    harness.ts    Runs an agent over a dataset, k trials → pass@k, checkpoint or continuous.
+    metrics.ts    pass@k math + regression detection against a stored baseline.
+    compare.ts    A/B comparison with a bootstrap confidence interval.
+    diff.ts       Per-case improved/regressed deltas between two eval results.
+  orchestration/
+    fanout.ts     Bounded-concurrency map with isolated errors + preserved order.
+    worktrees.ts  Create/clean isolated git worktrees for parallel runs.
+    cascade.ts    Cheap-model-first escalation.
+    saga.ts       Compensating transactions — reverse-order rollback on failure.
+    graph.ts      DAG analysis (levels, critical path) + Mermaid/ASCII rendering.
+  learning/
+    logformat.ts  Session-log schema (Claude Code JSONL compatible).
+    extractor.ts  Heuristic pattern extraction (repeated fixes, lint loops, self-corrections).
+    proposal.ts   Candidate → versioned skill proposal + approval gate + dedupe.
+    cluster.ts    Groups near-duplicate patterns so one skill covers the family.
+  cli.ts          `anvil` command dispatcher (node:util parseArgs — no deps).
+scripts/
+  rename.ts      One-command project rename (repo, npm package, CLI binary, state dir).
+  publish.mjs    Publish helper — runs the gate first, then asks for your npm OTP.
+configs/          The bundled, editable config library (agents, skills, commands, rules, hooks).
+workflows/        Example declarative workflow DAGs.
+evals/            Eval datasets (+ README explaining what each one proves).
+examples/         Sample session log for `learn`.
+tests/            Unit tests for every capability.
+</code></pre>
+<p><strong>Zero runtime dependencies.</strong> Everything uses Node built-ins (<code>node:test</code>, <code>node:util</code>, <code>node:fs</code>, global <code>fetch</code>). That is the point: an orchestration engine should not drag in 300 packages.</p>
+<hr>
+<h2 id="why-more-powerful">Why &quot;more powerful&quot;</h2>
+<ol>
+<li><strong>It executes.</strong> The original is a menu. anvil is a machine that runs the menu — and tells you whether the meal was any good.</li>
+<li><strong>It measures.</strong> Every agent and workflow is testable. pass@k + graders turn &quot;looks right&quot; into a number.</li>
+<li><strong>It compares.</strong> A/B with a bootstrap CI tells you whether a change helped or you&#39;re fooling yourself.</li>
+<li><strong>It compounds.</strong> Usage produces learnings; learnings are clustered into versioned skills; skills improve the next run.</li>
+<li><strong>It respects the meter.</strong> Token and cost budgeting is a first-class primitive, not an afterthought.</li>
+<li><strong>It scales out.</strong> Bounded fan-out, worktrees, and cascade turn one session into a coordinated swarm.</li>
+<li><strong>It fails safely.</strong> Retries, timeouts, circuit breaking, saga rollback, checkpoints, and resumes.</li>
+<li><strong>It enforces.</strong> Guardrails and hooks that actually block, not a rule file nobody reads.</li>
+<li><strong>It stays honest.</strong> Human approval gate on self-modification. Deterministic mock for offline/CI.</li>
+</ol>
+<hr>
+<h2 id="bring-your-own-model">Bring your own model</h2>
+<p>anvil is <strong>model-agnostic</strong>. Every capability talks to the <code>LLMProvider</code> interface, so swapping the backend is a one-liner:</p>
+<pre class="code"><code class="language-bash">
+--provider mock       # deterministic, offline, free (default; powers all tests)
+--provider anthropic  # requires ANTHROPIC_API_KEY
+--provider openai     # requires OPENAI_API_KEY   (any OpenAI-compatible API via OPENAI_BASE_URL)
+--provider ollama     # free local models via Ollama (OLLAMA_MODEL, e.g. llama3.1)
+</code></pre>
+<p>Adding OpenAI, a local Ollama, a hosted alternative, or a fully deterministic CI stub is a single file against the interface — the bundled <strong>Mock</strong> provider runs every test with no network and no key. OpenAI-compatible endpoints (vLLM, LM Studio, OpenRouter, …) work by pointing <code>OPENAI_BASE_URL</code> at them.</p>
+<hr>
+<h2 id="ci-fail-the-build-on-an-eval-regression">CI: fail the build on an eval regression</h2>
+<p>The thing static configs can&#39;t do — and the reason teams adopt anvil — is a <strong>quality gate</strong>. <code>anvil ci</code> runs your unit tests <strong>and</strong> your eval datasets, then exits non-zero if tests fail, an eval drops below its floor, or pass@1 regresses vs the last stored run.</p>
+<pre class="code"><code class="language-bash">
+node src/cli.ts ci                 # reads anvil.config.json, runs tests + evals
+node src/cli.ts ci --skip-tests    # eval gate only
+</code></pre>
+<p><code>anvil.config.json</code>:</p>
+<pre class="code"><code class="language-json">
+{
+  &quot;provider&quot;: &quot;mock&quot;,
+  &quot;evals&quot;: [
+    { &quot;dataset&quot;: &quot;evals/feature.dataset.json&quot;, &quot;trials&quot;: 3, &quot;graders&quot;: [&quot;contains&quot;], &quot;floor&quot;: 1.0 },
+    { &quot;dataset&quot;: &quot;evals/arithmetic-exact.dataset.json&quot;, &quot;trials&quot;: 3, &quot;graders&quot;: [&quot;exact&quot;], &quot;floor&quot;: 1.0 },
+    { &quot;dataset&quot;: &quot;evals/quality.dataset.json&quot;, &quot;trials&quot;: 2, &quot;graders&quot;: [&quot;similarity&quot;], &quot;floor&quot;: 1.0 }
+  ]
+}
+</code></pre>
+<p>See <a href="https://github.com/shivang-jindal/claude-forge/blob/main/evals/README.md" rel="noopener noreferrer"><code>evals/README.md</code></a> for what each bundled dataset proves (and what it does <strong>not</strong> prove).</p>
+<p>A ready-to-run <strong>GitHub Actions</strong> workflow ships in <a href="https://github.com/shivang-jindal/claude-forge/blob/main/.github/workflows/anvil-ci.yml" rel="noopener noreferrer"><code>.github/workflows/anvil-ci.yml</code></a> — it checks out, sets up Node 24, and runs <code>node src/cli.ts ci</code>. No <code>npm install</code> step, because there is nothing to install. Uncomment the env block to grade real model output on PRs.</p>
+<hr>
+<h2 id="contributing">Contributing</h2>
+<p>See <a href="https://github.com/shivang-jindal/claude-forge/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">CONTRIBUTING.md</a> for how to add a <strong>provider</strong>, <strong>grader</strong>, <strong>agent</strong>, <strong>hook</strong>, <strong>policy rule</strong>, or <strong>capability</strong> — plus the native-TypeScript rules (erasable syntax, <code>.ts</code> import extensions, zero deps) that keep anvil runnable without a build step.</p>
+<p>Every API example in this README is <strong>executed as a test</strong> in <a href="https://github.com/shivang-jindal/claude-forge/blob/main/tests/readme.test.ts" rel="noopener noreferrer"><code>tests/readme.test.ts</code></a> — if the docs drift from the code, the test suite fails.</p>
+<hr>
+<h2 id="honest-limitations-read-this">Honest limitations (read this)</h2>
+<p>No smoke and mirrors. Here&#39;s exactly what&#39;s real and what&#39;s a demonstration:</p>
+<ul>
+<li><strong>The default provider is a deterministic <code>mock</code>.</strong> It runs offline, costs $0, and returns predictable, content-derived output so tests and CI are reproducible. It is <strong>not</strong> a real model. Getting <code>pass@1 = 1.0</code> on the bundled <code>evals/feature.dataset.json</code> (arithmetic like <code>add 2 and 3</code>) proves the <strong>harness wiring works</strong> — it is <em>not</em> a claim about model intelligence. Point <code>--provider anthropic|openai|ollama</code> at a real model to evaluate one.</li>
+<li><strong>Token counts</strong> are <em>exact</em> for Anthropic, OpenAI, and Ollama (we read the provider&#39;s own <code>usage</code> / <code>prompt_eval_count</code>). For the <code>mock</code> they&#39;re a fast chars/4 <em>estimate</em> — fine for budgeting, not for billing.</li>
+<li><strong>The pricing table</strong> (<code>src/core/tokens.ts</code>) is an estimate for cost <em>display</em>. Prices change; it is not authoritative. Override or update it as needed.</li>
+<li><strong>The self-improving loop is heuristic.</strong> It matches <em>repeated text signatures</em> (corrections, rituals, lint loops) in your session logs — it does not &quot;understand&quot; them. It surfaces <em>candidates</em>; a human approves or rejects. It will not catch a correction phrased two different ways.</li>
+<li><strong><code>cascade</code> and <code>worktrees</code> are real and tested</strong> against actual <code>git</code>. <code>cascade</code>&#39;s quality check is <em>your</em> <code>isGood</code> callback — anvil won&#39;t decide what &quot;good enough&quot; means.</li>
+<li><strong><code>test-command</code> graders execute a real shell command.</strong> On Windows the inline <code>{{output}}</code> substitution is best-effort; the <code>ANVIL_OUTPUT</code> / <code>ANVIL_EXPECTED</code> env-var form is the cross-platform-safe path.</li>
+<li><strong>The A/B bootstrap assumes the cases are independent samples.</strong> If your dataset has correlated or duplicated cases, the confidence interval will be too narrow. The bootstrap itself is seeded and reproducible, but it cannot fix a biased dataset.</li>
+<li><strong>The policy engine matches with regexes, not semantics.</strong> It catches the shapes it was given (<code>rm -rf /</code>, <code>curl | sh</code>, an <code>AKIA…</code> key) and will happily miss a novel spelling. It is a speed bump, not a sandbox.</li>
+<li><strong>Config-driven hooks run real shell commands</strong> with your permissions. A hook is only as trustworthy as the command in it. Read them before you trust them.</li>
+<li><strong>Memory retrieval is keyword + tag overlap</strong>, not semantic search. It will not match &quot;avoid <code>console.log</code>&quot; to &quot;no debugging output&quot; — that needs embeddings.</li>
+<li><strong>The circuit breaker is per-<code>Engine</code> instance.</strong> It is not shared across processes, and the token bucket&#39;s rate is whatever you configure — it is not read from your provider&#39;s published RPM/TPM limits.</li>
+<li><strong>Sagas only compensate what you give them.</strong> A step with no <code>compensate()</code> is not undone. External side effects (a sent email, a charged card) need a real compensation function.</li>
+<li>**Checkpoint/resume restores step <em>outputs</em>, not external state.** If a step changed something outside the workflow (a deployed service, a file another system reads), resuming will not undo that.</li>
+<li><strong>The budget guard counts what the provider reported.</strong> It cannot know about spend incurred outside a step (a background job, another process, a streaming call that was abandoned). It is a ceiling on <em>tracked</em> usage, not a billing lock.</li>
+<li><strong>Prompt templating is not a template engine.</strong> No loops, no conditionals, no code execution. A prompt that needs control flow should be a <code>prompt(ctx)</code> function — the templating syntax is for simple variable substitution only.</li>
+<li>**The response cache keys on the <em>request</em>, not on world state.** Two identical prompts asked at different times get the same answer until the TTL expires. A step whose result depends on mutable external state should set <code>cache</code> off or use a unique input.</li>
+<li><strong>Tracing adds spans at hook boundaries, not inside a provider.</strong> You see how long a step took, not how much of that was model latency vs. local work. Providers do not report their own sub-spans.</li>
+<li><strong>Jitter is full jitter around a computed delay</strong>, not a guarantee against thundering herd — it reduces correlation but a fleet with identical seeds would still align. Inject a different RNG per worker if you need that.</li>
+<li>**<code>eval-diff</code> compares pass <em>rates</em>, not statistical significance.** For significance, use <code>anvil compare</code>, which bootstraps a confidence interval. A one-case improvement in <code>eval-diff</code> is a signal to investigate, not proof of a change.</li>
+</ul>
+<p>If something here says it does X, there&#39;s a test that runs X.</p>
+<hr>
+<h2 id="license">License</h2>
+<p>MIT. Contributions welcome — the config library in <a href="https://github.com/shivang-jindal/claude-forge/blob/main/configs" rel="noopener noreferrer"><code>configs/</code></a> is meant to be forked, trimmed, and extended for your stack.</p>
+<p><strong>Star the original. Then build yours.</strong></p>
+<hr>
+<h2 id="independence-notice">Independence notice</h2>
+<p><code>anvil</code> is an independent, open-source project. It is <strong>not affiliated with, endorsed by, or sponsored by Anthropic PBC</strong>. &quot;Claude&quot;, &quot;Claude Code&quot;, and &quot;Anthropic&quot; are trademarks of Anthropic PBC; they are used here only to describe compatibility — this is a third-party tool that works with Claude Code, and it also works with OpenAI, Ollama, and any OpenAI-compatible endpoint. Use of the trademarks in the project name is a nominative reference to the tool it integrates with, and does not imply any sponsorship or endorsement.</p>
+<p>If you fork this, please keep a similar notice in your fork.</p></article>
+<aside class="aside"><div class="aside-card"><h2>At a glance</h2><dl class="fact-grid"><div class="fact"><dt>Repository</dt><dd><a href="https://github.com/shivang-jindal/claude-forge" rel="noopener noreferrer">shivang-jindal/claude-forge ↗</a></dd></div><div class="fact"><dt>Visibility</dt><dd>Public</dd></div><div class="fact"><dt>Language</dt><dd>TypeScript</dd></div><div class="fact"><dt>License</dt><dd>MIT</dd></div><div class="fact"><dt>Stars</dt><dd>0</dd></div><div class="fact"><dt>Open issues</dt><dd>0</dd></div><div class="fact"><dt>Last updated</dt><dd>2026-10-20</dd></div><div class="fact"><dt>Created</dt><dd>2026-10-20</dd></div><div class="fact"><dt>Package</dt><dd><code>@shivang-jindal/anvil</code></dd></div><div class="fact"><dt>Version</dt><dd>0.3.0</dd></div><div class="fact"><dt>Commands</dt><dd><code>anvil</code></dd></div><div class="fact"><dt>Node</dt><dd>&gt;=24.0.0</dd></div><div class="fact"><dt>Runtime deps</dt><dd>0</dd></div></dl></div>
+<div class="aside-card"><h2>Links</h2><p><a class="button" href="https://github.com/shivang-jindal/claude-forge" rel="noopener noreferrer">Open on GitHub ↗</a></p><p><a class="button ghost" href="../index.html">← All repositories</a></p></div>
+<div class="aside-card"><h2>More in CLI &amp; developer tools</h2><ul class="plain"><li><a href="../projects/ctxc.html">ctxc</a></li><li><a href="../projects/dep-doctor.html">dep-doctor</a></li><li><a href="../projects/dxlint.html">dxlint</a></li><li><a href="../projects/firstday.html">firstday</a></li></ul></div></aside></div>
+</main><footer><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="32" height="32"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><span>30 repositories. Independent by design.</span><a href="https://github.com/shivang-jindal">GitHub profile ↗</a><span class="copyright">© 2026</span></footer><script src="../assets/app.js" defer></script></body>
+</html>

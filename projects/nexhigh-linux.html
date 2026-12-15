@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#050805"><meta name="description" content="NexHigh Linux 2.0 “Obsidian Serpent” — a live workstation with native Nexus browser integration."><title>nexhigh-linux — NEX Open Source</title><link rel="icon" type="image/svg+xml" href="../assets/nex-logo.svg"><link rel="stylesheet" href="../assets/style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="topbar"><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="38" height="38"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><nav aria-label="Main navigation"><a href="../index.html">Projects</a><a href="../roadmap.html">Roadmap</a><a href="../SUBDOMAINS.md">Subdomains</a><a href="../index.html#feedback">Feedback</a></nav></header><main id="main">
+<section class="detail-hero">
+  <div class="wrap detail-hero-inner"><img class="detail-logo" src="../assets/nex-logo.svg" alt="NEX brand mark" width="96" height="96">
+  <div><p class="eyebrow"><a href="../index.html">PORTFOLIO</a> / NEX ecosystem</p><h1>nexhigh-linux</h1><p class="lead">NexHigh Linux 2.0 “Obsidian Serpent” — a live workstation with native Nexus browser integration.</p>
+  <div class="badges"><span class="badge warn">PRIVATE</span><span class="badge ">JavaScript</span><span class="badge ">license n/a</span></div></div></div>
+</section>
+<div class="wrap detail-layout"><article class="doc"><h2 id="overview">Repository details</h2><p>Current platform support and the secure live profile are documented in <code>docs/PLATFORM-PROFILES.md</code>. The Windows x64 Nexus bundle is staged and hash-checked; the current Alpine live image does not yet contain a compatible Linux Nexus runtime.</p>
+<p>A Kali-style penetration-testing workstation that runs in the browser. This folder has been reorganised into a clean structure — everything previously at the project root now lives in one of four folders, with all cross-references updated and both ISOs re-baked and verified from the new location.</p>
+<h2 id="folder-layout">📁 Folder layout</h2>
+<pre class="code"><code class="language-">
+NexHigh-Linux/
+├── app\          the browser OS — open app/index.html (or serve this folder)
+│   ├── index.html
+│   ├── css\        base · desktop · apps styles (phosphor hacker theme)
+│   ├── js\         core engine + apps\ + kernel support
+│   ├── kernel\     real x86 kernel, v86 emulator, BIOS images
+│   └── fixtures\   sample.pcap, fat16.img
+├── build\        ISO build system
+│   ├── bootable\   flashable ISOs, overlay-src, build-overlay.js, build tools
+│   ├── recipes\    quiet.json, redteam.json
+│   └── tools\      iso-recipe.js, test suites, asset generators
+├── scripts\      launch helpers
+│   ├── start_server.ps1   starts dev server (port 3210) → serves app\
+│   ├── start_bridge.ps1   starts the host bridge agent (port 4711)
+│   ├── dev-server.js
+│   └── nx-bridge.js
+└── docs\         README (this file), FINAL_SUMMARY.md, SESSION_SUMMARY.md
+</code></pre>
+<h2 id="launch">🚀 Launch</h2>
+<ul>
+<li><strong>Offline:</strong> open <code>app/index.html</code> directly (<code>file://</code>) — no build, no dependencies.</li>
+<li><strong>Served:</strong> run <code>powershell -ExecutionPolicy Bypass -File scripts/start_server.ps1</code> then open <code>http://localhost:3210</code>.</li>
+<li><strong>Login:</strong> <code>root</code> / <code>toor</code>.</li>
+</ul>
+<h2 id="re-baking-the-isos-from-this-folder">💿 Re-baking the ISOs (from this folder)</h2>
+<pre class="code"><code class="language-bash">
+node build/tools/iso-recipe.js quiet
+node build/tools/iso-recipe.js redteam
+node build/tools/iso-verify-overlay.js   # optional verification
+</code></pre>
+<h2 id="tests">🧪 Tests</h2>
+<pre class="code"><code class="language-bash">
+node build/tools/test-sysinfo.js     # 39 checks
+node build/tools/test-protopack.js   # 25 checks
+</code></pre>
+<h2 id="host-bridge-real-host-tools">🔌 Host Bridge (real host tools)</h2>
+<pre class="code"><code class="language-bash">
+node scripts/nx-bridge.js            # prints a token, listens on 127.0.0.1:4711
+</code></pre>
+<p>Open <strong>Arsenal → Host Bridge</strong>, paste the token, Connect. Then <code>host list</code>, <code>host whoami</code>. The agent uses a token, a command whitelist, <code>spawn(shell:false)</code>, timeouts, and logs every execution. A tool is labeled REAL only when the bridge actually detects and runs it.</p>
+<h2 id="full-detail">📖 Full detail</h2>
+<p>See <code>docs/FINAL_SUMMARY.md</code> (all rounds, features, MD5s) and <code>docs/SESSION_SUMMARY.md</code>.</p></article>
+<aside class="aside"><div class="aside-card"><h2>At a glance</h2><dl class="fact-grid"><div class="fact"><dt>Repository</dt><dd><a href="https://github.com/shivang-jindal/nexhigh-linux" rel="noopener noreferrer">shivang-jindal/nexhigh-linux ↗</a></dd></div><div class="fact"><dt>Visibility</dt><dd>Private</dd></div><div class="fact"><dt>Language</dt><dd>JavaScript</dd></div><div class="fact"><dt>License</dt><dd>—</dd></div><div class="fact"><dt>Stars</dt><dd>0</dd></div><div class="fact"><dt>Open issues</dt><dd>1</dd></div><div class="fact"><dt>Last updated</dt><dd>2026-12-13</dd></div><div class="fact"><dt>Created</dt><dd>2026-12-13</dd></div></dl></div>
+<div class="aside-card"><h2>Links</h2><p><a class="button" href="https://github.com/shivang-jindal/nexhigh-linux" rel="noopener noreferrer">Open on GitHub ↗</a></p><p><a class="button ghost" href="../index.html">← All repositories</a></p></div>
+<div class="aside-card"><h2>More in NEX ecosystem</h2><ul class="plain"><li><a href="../projects/nex-portfolio.html">nex-portfolio</a></li><li><a href="../projects/nexgpt.html">NexGPT</a></li><li><a href="../projects/nexhigh-kali.html">nexhigh-kali</a></li><li><a href="../projects/nexus-browser.html">nexus-browser</a></li></ul></div></aside></div>
+</main><footer><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="32" height="32"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><span>30 repositories. Independent by design.</span><a href="https://github.com/shivang-jindal">GitHub profile ↗</a><span class="copyright">© 2026</span></footer><script src="../assets/app.js" defer></script></body>
+</html>

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#050805"><meta name="description" content="Clone to first merged PR in 60 seconds — detect, verify, map, match, tour."><title>firstday — NEX Open Source</title><link rel="icon" type="image/svg+xml" href="../assets/nex-logo.svg"><link rel="stylesheet" href="../assets/style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="topbar"><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="38" height="38"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><nav aria-label="Main navigation"><a href="../index.html">Projects</a><a href="../roadmap.html">Roadmap</a><a href="../SUBDOMAINS.md">Subdomains</a><a href="../index.html#feedback">Feedback</a></nav></header><main id="main">
+<section class="detail-hero">
+  <div class="wrap detail-hero-inner"><img class="detail-logo" src="../assets/nex-logo.svg" alt="NEX brand mark" width="96" height="96">
+  <div><p class="eyebrow"><a href="../index.html">PORTFOLIO</a> / CLI &amp; developer tools</p><h1>firstday</h1><p class="lead">Clone to first merged PR in 60 seconds — detect, verify, map, match, tour.</p>
+  <div class="badges"><span class="badge ok">PUBLIC</span><span class="badge ">JavaScript</span><span class="badge ">Apache-2.0</span></div></div></div>
+</section>
+<div class="wrap detail-layout"><article class="doc"><h2 id="overview">Repository details</h2><p><a href="https://github.com/shivang-jindal/firstday/actions/workflows/ci.yml" rel="noopener noreferrer"><img class="inline-img" src="https://github.com/shivang-jindal/firstday/actions/workflows/ci.yml/badge.svg" alt="ci" loading="lazy"></a></p>
+<blockquote><strong>The flagship.</strong> One command: environment up, architecture tour, matched issue,</blockquote>
+<p>branch ready, failing test written, draft PR opened.</p>
+<blockquote>Bundles <code>ctxc</code> + <code>issue-radar</code> + <code>snipci</code> into the moment that actually matters.</blockquote>
+<p><strong>Archetype:</strong> CLI (<code>npx firstday owner/repo</code>) · <strong>Buzz:</strong> 🔥🔥🔥 · <strong>Overpowered:</strong> 💊💊💊💊💊</p>
+<hr>
+<h2 id="install">Install</h2>
+<p>Requires Node.js &gt;= 20. Zero dependencies — nothing to install besides this package.</p>
+<pre class="code"><code class="language-bash">
+npm install -g @shivang-jindal/firstday    # or: npx @shivang-jindal/firstday --help (no install)
+firstday --help
+</code></pre>
+<h2 id="60-second-demo">60-second demo</h2>
+<pre class="code"><code class="language-bash">
+node src/cli.js &lt;path&gt;
+</code></pre>
+<h2 id="the-problem">The problem</h2>
+<p>The single most expensive moment in open source is <strong>day one.</strong> The funnel:</p>
+<pre class="code"><code class="language-">
+lands on repo → reads README → clones → dev env breaks → gives up     (~40%)
+              → env works → picks an impossible issue → stalls        (~30%)
+              → opens a PR → doesn&#39;t know conventions → rejected/quiet (~20%)
+              → merged 🎉                                              (…the rest)
+</code></pre>
+<p>Every OSS program on earth is trying to fix this with <em>more documentation.</em> Documentation isn&#39;t the fix. <strong>A working state is the fix.</strong></p>
+<p>Devcontainers, Gitpod, and Codespaces solved the <em>environment</em> half and stopped there. Nobody solved &quot;okay, but what do I <em>do</em> now?&quot;</p>
+<h2 id="the-idea">The idea</h2>
+<pre class="code"><code class="language-bash">
+$ npx firstday vercel/next.js
+  ── environment ────────────────────────────── ✅ node 22 + pnpm, 38s
+  ── map ────────────────────────────────────── ctxc · 6 hotspots loaded
+  ── your issue ─────────────────────────────── #61234 ★0.87 (issue-radar)
+  ── tour ───────────────────────────────────── &quot;route handler resolution&quot;
+       src/server/render.tsx → … → the 4 files you&#39;ll touch
+  ── branch ─────────────────────────────────── fix/route-handler-docs
+  ── failing test ───────────────────────────── test/docs/routes.test.ts (red)
+  ── conventions ────────────────────────────── commit: conventional · tests: vitest
+
+  Ready. Open your editor?  [y/N]
+</code></pre>
+<p>Sixty seconds later the newcomer is in an editor with a <strong>red test that reproduces the issue</strong>, a map of exactly which 4 files matter, and a branch already following repo conventions. The psychological shift is total: this is no longer &quot;a repo I might contribute to,&quot; it&#39;s &quot;my PR in progress.&quot;</p>
+<h2 id="why-it-wins">Why it wins</h2>
+<ul>
+<li><strong>It compresses the entire funnel into one command.</strong> Competitors solve a slice (env) or a doc (guide). This solves the <em>outcome</em>.</li>
+<li><strong>It&#39;s the product version of three primitives.</strong> <code>ctxc</code> gives the map, <code>issue-radar</code> gives the match, <code>snipci</code> guarantees the quickstart works. Each primitive is useful alone; together they&#39;re a demo nobody forgets.</li>
+<li><strong>Demo-ability is insane.</strong> A 30-second terminal GIF of &quot;npx firstday &lt;repo&gt;&quot; going from nothing to a red test is the most shareable dev-tool clip possible.</li>
+<li><strong>Framing for maintainers:</strong> &quot;your project&#39;s contributor conversion rate&quot; is a metric they&#39;ve never had and instantly want.</li>
+</ul>
+<h2 id="who-wants-it">Who wants it</h2>
+<p>Individual newcomers (obviously), but the <strong>buyer</strong> is the project: maintainers and foundations whose entire existence depends on a steady stream of contributors. Hacktoberfest programs, university clubs, company OSS programs.</p>
+<h2 id="features">Features</h2>
+<p><strong>v0 (weekend):</strong> detect toolchain → build devcontainer or use local → run tests until green → print &quot;first good issue&quot; from a static list. <strong>v1:</strong> <code>ctxc</code> integration for the tour · <code>issue-radar</code> for matching · failing- test skeleton generation · branch + conventional-commit setup · draft PR with repo&#39;s own template · <code>--codespace</code> fallback. <strong>v2:</strong> interactive walkthrough (&quot;explain this function to me&quot; wired to <code>.ctx/</code>), post-merge celebration + credit graph, maintainer dashboard (how many firstdays completed, conversion to merged), <code>firstday onboard</code> for companies&#39; own repos.</p>
+<h2 id="architecture">Architecture</h2>
+<pre class="code"><code class="language-">
+firstday CLI
+ ├─ detect      toolchain fingerprints → devcontainer / mise / codespace
+ ├─ provision   docker · podman · gh codespace · local
+ ├─ map         ctxc build  → .ctx/MAP.md + symbols.db
+ ├─ match       issue-radar → issue + fingerprint score
+ ├─ tour        .ctx + issue diff → call-path narrative (4-8 files)
+ ├─ scaffold    branch · failing test from issue repro · commit-msg hook
+ └─ open        draft PR w/ repo template · links to tour + test
+</code></pre>
+<p>Everything is deterministic except the tour text. Keep the model <em>optional</em> — the tour degrades to a file list if no API key.</p>
+<h2 id="growth-loop">Growth loop</h2>
+<ol>
+<li><strong>The GIF.</strong> <code>npx firstday &lt;famous-repo&gt;</code> → Twitter/HN/Reddit. This is 80% of the launch.</li>
+<li><strong>Maintainer embed:</strong> a <code>Try it</code> button on the repo homepage and in CONTRIBUTING: <code>npx firstday .</code>. One line of copy for them to add.</li>
+<li><strong>Education market:</strong> bootcamps and university clubs run entire classes off it. Sticky, annual, and extremely loyal.</li>
+<li><strong>Data flywheel:</strong> completed firstdays → merged-PR outcomes → better matching (shared, anonymized, opt-in) → higher conversion → more embeds.</li>
+</ol>
+<h2 id="competitors-wedge">Competitors &amp; wedge</h2>
+<div class="table-wrap"><table><thead><tr><th>Existing</th><th>Gap you exploit</th></tr></thead><tbody><tr><td>Gitpod / Codespaces / devcontainers</td><td>Environment only — &quot;now what?&quot;</td></tr><tr><td><code>good first issue</code> lists</td><td>Discovery only, no environment</td></tr><tr><td>CONTRIBUTING.md</td><td>Static docs; people don&#39;t read walls of text</td></tr><tr><td>AI coding agents</td><td>Start from zero context, no repo conventions, no matched issue</td></tr></tbody></table></div>
+<p><strong>Wedge:</strong> the end-to-end outcome. Nobody ships &quot;green test in your editor.&quot;</p>
+<h2 id="48-hour-mvp">48-hour MVP</h2>
+<ol>
+<li>Day 1 AM: toolchain detection + devcontainer/local provisioning + test-run loop.</li>
+<li>Day 1 PM: static <code>good-first-issue</code> fetch + branch + PR template.</li>
+<li>Day 2 AM: tour = &quot;top 5 files by churn in the issue&#39;s area&quot; + a hard-coded prompt template for the narrative.</li>
+<li>Day 2 PM: record the 30s GIF against 3 famous repos. Post it. That&#39;s the test.</li>
+</ol>
+<h2 id="monetization-open-core">Monetization (open core)</h2>
+<ul>
+<li>Free: public repos, local execution, forever.</li>
+<li><strong>Maintainer tier:</strong> embeddable button, conversion dashboard, custom onboarding steps, private-repo support, &quot;office hours&quot; mode.</li>
+<li><strong>Enterprise:</strong> internal-repo onboarding for new hires + OSS program metrics.</li>
+</ul>
+<h2 id="risks">Risks</h2>
+<ul>
+<li><strong>&quot;It works on my machine&quot; risk is existential.</strong> Ship conservative detection, always offer the devcontainer fallback, never claim success without a green test.</li>
+<li><strong>Repo heterogeneity.</strong> Start with 10 ecosystems you can support well.</li>
+<li><strong>Maintenance burden of matching many repos&#39; toolchains.</strong> Community &quot;adapters&quot; (a JSON fingerprint per ecosystem) keep it manageable.</li>
+</ul>
+<h2 id="build-test">Build &amp; test</h2>
+<p>Zero runtime dependencies - Node &gt;= 20 only. No <code>npm install</code>, no lockfile.</p>
+<pre class="code"><code class="language-bash">
+# run from the firstday directory
+node src/cli.js --help
+node src/cli.js &lt;path&gt;          # dry-run: plan + handoff card, writes nothing
+node src/cli.js &lt;path&gt; --apply  # writes &lt;path&gt;/.firstday/ (state.json, TOUR.md, plan.json)
+node src/cli.js &lt;path&gt; --json   # machine-readable report
+node src/cli.js &lt;path&gt; --resume # skip stages recorded ok; rerun the failed one
+node src/cli.js status &lt;path&gt;   # read-only stage table for a previous run
+node --test test/               # 139 tests
+</code></pre>
+<h2 id="v0-status">v0 status</h2>
+<p><strong>Shipped, covered by 139 passing tests:</strong></p>
+<ul>
+<li><strong>Detect</strong>: a toolchain matrix from pure filesystem signals - JS package manager (multiple lockfiles detected as ambiguous instead of guessed), Python env (uv/poetry/pip), test command (package.json script &gt; Makefile &gt; CI workflow), languages, monorepo, devcontainer/nix, tool versions; anything below <code>high</code> confidence becomes a <code>needsInput</code> question, never a guess</li>
+<li><strong>Verify</strong>: runs the real install + test through an injected runner - <code>FIRSTDAY_VERIFY=1</code> in the environment, one retry for flaky detection (flagged loudly, never hidden), process-tree timeout kill, and an exact reproduce command on red. No green test, no &quot;ready&quot;</li>
+<li><strong>Map</strong>: deterministic heuristics (structure, entry points, LOC + import-degree hotspots, test topology, import edges) with optional <code>ctxc</code> deep-map integration that degrades honestly (dry-run skips the build, failure warns and falls back, nothing is invented)</li>
+<li><strong>Match</strong>: optional <code>issue-radar</code> integration plus a static fallback (good-first-issue doc mentions + TODO/FIXME clusters); &quot;no match found&quot; is a first-class, honest result</li>
+<li><strong>Tour</strong>: BFS along import edges from the entry point toward the matched area (LOC-rank fallback), with citation verification - every rendered <code>path:line</code> is checked to exist and broken citations are dropped</li>
+<li><strong>Safety rails</strong>: dry-run is byte-for-byte read-only (asserted by tree fingerprints in the suite), <code>--apply</code> writes only inside <code>&lt;path&gt;/.firstday/</code> via a path-traversal-proof confined writer, and failed stages persist so <code>--resume</code> can continue</li>
+<li><strong>Output</strong>: a handoff card with real durations and honest UNVERIFIED/flaky states, <code>--json</code>, and exit codes 0 ready / 1 warnings / 2 usage / 3 stage failure</li>
+<li><strong><code>status &lt;path&gt;</code></strong>: a strictly read-only stage table over a previous run&#39;s <code>.firstday/state.json</code> - per-stage status, duration, and timestamp; a failed stage prints the exact <code>--resume</code> command; no state at all is an honest exit 3, never a fresh run</li>
+</ul>
+<p><strong>Deferred (v1+, documented, not silently dropped):</strong> the mutation half (fresh clone/worktree, branch + scaffold + first commit), the <code>adapters</code>/<code>onboard</code> subcommands, LLM tour narration (v0 is fully deterministic and model-optional), and remote-repo (URL) input.</p></article>
+<aside class="aside"><div class="aside-card"><h2>At a glance</h2><dl class="fact-grid"><div class="fact"><dt>Repository</dt><dd><a href="https://github.com/shivang-jindal/firstday" rel="noopener noreferrer">shivang-jindal/firstday ↗</a></dd></div><div class="fact"><dt>Visibility</dt><dd>Public</dd></div><div class="fact"><dt>Language</dt><dd>JavaScript</dd></div><div class="fact"><dt>License</dt><dd>Apache-2.0</dd></div><div class="fact"><dt>Stars</dt><dd>0</dd></div><div class="fact"><dt>Open issues</dt><dd>0</dd></div><div class="fact"><dt>Last updated</dt><dd>2026-10-25</dd></div><div class="fact"><dt>Created</dt><dd>2026-10-25</dd></div><div class="fact"><dt>Package</dt><dd><code>@shivang-jindal/firstday</code></dd></div><div class="fact"><dt>Version</dt><dd>0.1.0</dd></div><div class="fact"><dt>Commands</dt><dd><code>firstday</code></dd></div><div class="fact"><dt>Node</dt><dd>&gt;=20</dd></div><div class="fact"><dt>Runtime deps</dt><dd>0</dd></div><div class="fact"><dt>Topics</dt><dd><code>cli</code> <code>good-first-issue</code> <code>onboarding</code> <code>open-source</code></dd></div></dl></div>
+<div class="aside-card"><h2>Links</h2><p><a class="button" href="https://github.com/shivang-jindal/firstday" rel="noopener noreferrer">Open on GitHub ↗</a></p><p><a class="button ghost" href="../index.html">← All repositories</a></p></div>
+<div class="aside-card"><h2>More in CLI &amp; developer tools</h2><ul class="plain"><li><a href="../projects/claude-forge.html">claude-forge</a></li><li><a href="../projects/ctxc.html">ctxc</a></li><li><a href="../projects/dep-doctor.html">dep-doctor</a></li><li><a href="../projects/dxlint.html">dxlint</a></li></ul></div></aside></div>
+</main><footer><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="32" height="32"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><span>30 repositories. Independent by design.</span><a href="https://github.com/shivang-jindal">GitHub profile ↗</a><span class="copyright">© 2026</span></footer><script src="../assets/app.js" defer></script></body>
+</html>

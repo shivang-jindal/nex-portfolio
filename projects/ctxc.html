@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#050805"><meta name="description" content="One command turns any repo into a compact, agent-ready map."><title>ctxc — NEX Open Source</title><link rel="icon" type="image/svg+xml" href="../assets/nex-logo.svg"><link rel="stylesheet" href="../assets/style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="topbar"><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="38" height="38"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><nav aria-label="Main navigation"><a href="../index.html">Projects</a><a href="../roadmap.html">Roadmap</a><a href="../SUBDOMAINS.md">Subdomains</a><a href="../index.html#feedback">Feedback</a></nav></header><main id="main">
+<section class="detail-hero">
+  <div class="wrap detail-hero-inner"><img class="detail-logo" src="../assets/nex-logo.svg" alt="NEX brand mark" width="96" height="96">
+  <div><p class="eyebrow"><a href="../index.html">PORTFOLIO</a> / CLI &amp; developer tools</p><h1>ctxc</h1><p class="lead">One command turns any repo into a compact, agent-ready map.</p>
+  <div class="badges"><span class="badge ok">PUBLIC</span><span class="badge ">JavaScript</span><span class="badge ">Apache-2.0</span></div></div></div>
+</section>
+<div class="wrap detail-layout"><article class="doc"><h2 id="overview">Repository details</h2><p><a href="https://github.com/shivang-jindal/ctxc/actions/workflows/ci.yml" rel="noopener noreferrer"><img class="inline-img" src="https://github.com/shivang-jindal/ctxc/actions/workflows/ci.yml/badge.svg" alt="ci" loading="lazy"></a></p>
+<blockquote><strong>One command turns any repo into a compact, agent-ready map.</strong></blockquote>
+<blockquote><code>ctxc build</code> → <code>.ctx/</code> — the linker step for AI coding agents.</blockquote>
+<p><strong>Archetype:</strong> CLI + open spec (Rust/Go core, TS bindings) · <strong>Buzz:</strong> 🔥🔥🔥🔥🔥 · <strong>Moat:</strong> standard</p>
+<hr>
+<h2 id="install">Install</h2>
+<p>Requires Node.js &gt;= 20. Zero dependencies — nothing to install besides this package.</p>
+<pre class="code"><code class="language-bash">
+npm install -g @shivang-jindal/ctxc    # or: npx @shivang-jindal/ctxc --help (no install)
+ctxc --help
+</code></pre>
+<h2 id="60-second-demo">60-second demo</h2>
+<pre class="code"><code class="language-bash">
+node src/cli.js build &lt;repo&gt; --out &lt;repo&gt;/.ctx
+</code></pre>
+<h2 id="the-problem">The problem</h2>
+<p>Every coding agent, every day, re-derives the same understanding of the same repo: what the architecture is, what the conventions are, what the domain words mean. It burns 30–60k tokens doing it, does it inconsistently, and then hallucinates your error-handling convention 15 minutes later.</p>
+<p>There&#39;s no equivalent of a lockfile for <em>understanding</em>. Build tools got <code>node_modules</code>, deps got lockfiles, containers got images — context is still hand-assembled, per session, per vendor.</p>
+<h2 id="the-idea">The idea</h2>
+<pre class="code"><code class="language-">
+$ ctxc build
+  ├─ scan      1,842 files · 2.1s
+  ├─ index     24,301 symbols · tree-sitter
+  └─ .ctx/ written (3.4 MB)
+     ├─ MAP.md           architecture + entry points + data flow
+     ├─ symbols.db       SQLite FTS + trigram index (offline retrieval)
+     ├─ conventions.md   detected: commit style, error handling, test layout
+     ├─ glossary.md      domain terms from names, strings, docs
+     ├─ recent-intent.md last 90 days of changes, why-shaped
+     └─ deps.dot         module graph
+
+$ ctxc ask &quot;where does auth token refresh happen?&quot;
+  → src/auth/refresh.ts:42 (0.91) — called from api/client.ts:118
+</code></pre>
+<p><code>.ctx/</code> is <strong>deterministic, incremental, and vendor-neutral.</strong> Any agent (Claude Code, OpenCode, Cursor, a homegrown loop) can load it in &lt;200 ms instead of re-deriving it. Commit <code>.ctx/</code> or gitignore it — <code>ctxc build --check</code> in CI keeps it fresh.</p>
+<p><strong>The play:</strong> publish the <code>.ctx/</code> format as an open spec. Once three tools read it, you&#39;re not a tool — you&#39;re the linker.</p>
+<h2 id="why-it-wins">Why it wins</h2>
+<ul>
+<li><strong>Standard dynamics.</strong> Lockfiles, source maps, sourcemap-ish formats — nobody &quot;wins&quot; those by being best, they win by being first and open.</li>
+<li><strong>Compiles once, runs everywhere.</strong> One maintainer runs it; every contributor&#39;s agent benefits. That&#39;s a single point of adoption with network effect.</li>
+<li><strong>Local-first by design.</strong> No cloud, no account, no code leaving the machine. The exact opposite pitch of the closed &quot;index your repo&quot; products.</li>
+<li><strong>Instant, legible output.</strong> <code>MAP.md</code> alone is worth the install — humans read it too.</li>
+</ul>
+<h2 id="who-wants-it">Who wants it</h2>
+<div class="table-wrap"><table><thead><tr><th>Who</th><th>Job to be done</th></tr></thead><tbody><tr><td>Contributors</td><td>&quot;Explain this codebase before I touch it&quot;</td></tr><tr><td>Maintainers</td><td>&quot;Stop every agent re-deriving my conventions badly&quot;</td></tr><tr><td>Agent builders</td><td>&quot;Cheaper, deterministic context loading&quot;</td></tr><tr><td>Enterprises</td><td>&quot;Local-only indexing — legal will approve it&quot;</td></tr></tbody></table></div>
+<h2 id="features">Features</h2>
+<p><strong>v0 (weekend):</strong> <code>ctxc build</code> → <code>MAP.md</code> (entry points, module graph, top-level dirs) + <code>symbols.db</code> (tree-sitter → SQLite FTS). Node/Python/Go/Rust. <strong>v1:</strong> incremental builds (file hash cache), <code>ctxc ask</code> BM25 retrieval, <code>conventions.md</code> detection, <code>--check</code> CI mode, GitHub Action. <strong>v2:</strong> embeddings (optional, on-device), <code>.ctx</code> spec v1 + RFC process, editor plugins, <code>ctxc sync</code> for monorepos, badge for README.</p>
+<h2 id="architecture">Architecture</h2>
+<pre class="code"><code class="language-">
+tree-sitter parsers ─┐
+ripgrep-style scan  ─┼─► core (Rust) ─► .ctx/ artifacts
+git log + diff      ─┘        │
+                              ├─ symbols.db (SQLite: FTS5 + trigram)
+                              ├─ MAP.md     (template + heuristics)
+                              └─ ctxc ask   (BM25 ▲ optional local embeds)
+</code></pre>
+<ul>
+<li><strong>Cold build &lt; 5 s</strong> on a 50k-file repo, <strong>warm &lt; 500 ms.</strong> Speed is a feature: agents call it in loops.</li>
+<li>Zero network by default. <code>--opt-in-telemetry</code> is a single counter.</li>
+</ul>
+<h2 id="growth-loop">Growth loop</h2>
+<ol>
+<li>README badge: <code>context: ⚡ ctxc</code> → visible on every adopting repo.</li>
+<li>&quot;Add <code>.ctx/</code> to your repo&quot; PRs — you can open them <em>yourself</em> against any open-source project. That&#39;s your first 100 users and your demo reel.</li>
+<li>Agent-framework integrations (LangChain/LlamaIndex/AutoGen loaders) → downstream users pull it up the stack.</li>
+<li>HN post titled &quot;I compiled my repo into a 3 MB file my agent loads in 200ms.&quot;</li>
+</ol>
+<h2 id="competitors-wedge">Competitors &amp; wedge</h2>
+<div class="table-wrap"><table><thead><tr><th>Existing</th><th>Gap you exploit</th></tr></thead><tbody><tr><td>Repo-parsing features inside Cursor/Copilot</td><td>Closed, per-vendor, re-indexed per session</td></tr><tr><td><code>aider</code>/<code>gptme</code> repo maps</td><td>Single-tool, not a reusable artifact</td></tr><tr><td>Sourcegraph / CodeQL</td><td>Heavy, server-first, enterprise-priced</td></tr></tbody></table></div>
+<p><strong>Wedge:</strong> open format + local-first + sub-second rebuilds + human-readable <code>MAP.md</code>.</p>
+<h2 id="48-hour-mvp">48-hour MVP</h2>
+<ol>
+<li>Day 1 AM: tree-sitter (or <code>ctags</code>-style) symbol extraction → SQLite. Ship <code>ctxc symbols</code>.</li>
+<li>Day 1 PM: directory/file heuristic MAP.md generator. Ship <code>ctxc build</code>.</li>
+<li>Day 2 AM: run against 3 famous repos (express, fastapi, ripgrep), screenshot outputs.</li>
+<li>Day 2 PM: README with the three screenshots + <code>Show HN</code> draft. No website needed.</li>
+</ol>
+<h2 id="monetization-open-core">Monetization (open core)</h2>
+<ul>
+<li>Free: local CLI, forever.</li>
+<li><strong>Team:</strong> hosted <code>.ctx</code> refresh service, shared convention profiles, PR bot that comments &quot;your change violates a detected convention (<code>.ctx/conventions.md#errors</code>)&quot;.</li>
+<li><strong>Enterprise:</strong> air-gapped build, SSO, custom parsers for internal languages.</li>
+</ul>
+<h2 id="risks">Risks</h2>
+<ul>
+<li><strong>Format doesn&#39;t get adopted.</strong> Mitigate: the CLI is useful standalone on day 1; the spec is a bet, not a dependency.</li>
+<li><strong>Model context windows keep growing.</strong> Counter: cost and latency still matter, and <em>consistent</em> context beats <em>big</em> context.</li>
+<li><strong>Per-language parser maintenance.</strong> Start with 4 languages, accept PRs, wrap tree-sitter grammars.</li>
+</ul>
+<h2 id="build-test">Build &amp; test</h2>
+<p>Zero runtime dependencies - Node &gt;= 20 only. No <code>npm install</code>, no lockfile.</p>
+<pre class="code"><code class="language-bash">
+# run from the ctxc directory
+node src/cli.js --help
+node src/cli.js build &lt;repo&gt; --out &lt;repo&gt;/.ctx   # MAP.md, symbols.json, conventions.md, glossary.md, manifest.json
+node src/cli.js check                            # CI gate: exit 1 when the committed .ctx/ is stale
+node src/cli.js ask &quot;how does auth work&quot; --top 5 # local retrieval over symbols.json
+node src/cli.js symbols --kind function --format json
+node src/cli.js watch &lt;repo&gt;                     # debounced rebuild on change
+node --test test/                                # 31 tests
+</code></pre>
+<h2 id="v0-status">v0 status</h2>
+<p><strong>Shipped, covered by 31 passing tests:</strong></p>
+<ul>
+<li><strong>Build</strong>: <code>.gitignore</code>/<code>.ctxignore</code>-aware walk (node_modules/.git/build dirs always skipped), a depth-tracking line scanner for JS/TS/JSX/TSX, Python, Go and Rust that handles nesting, template literals and multiline constructs, and five artifacts: <code>MAP.md</code> (structure, entry points, LOC hotspots), <code>symbols.json</code> (id, kind, file, line, signature), <code>conventions.md</code> (test-file patterns, npm scripts), <code>glossary.md</code> (top identifiers), <code>manifest.json</code> (per-file sha256 + config hash)</li>
+<li><strong>Check</strong>: content-hash staleness for CI - exit 1 when <code>.ctx/</code> no longer matches the tree or the build config changed</li>
+<li><strong>Ask/symbols</strong>: retrieval with <code>--kind</code>, <code>--scope</code>, <code>--top</code> and text/json output; <code>export</code> dumps any artifact; <code>watch</code> rebuilds on change (debounced)</li>
+<li><strong>Export graph</strong>: <code>ctxc export graph [--format json|dot]</code> renders the built <code>.ctx/</code> import graph as JSON (<code>{nodes:[{id,path,loc}],edges:[{from,to}]}</code>) or escaped DOT; missing <code>.ctx/</code> exits 3, empty graph is valid output</li>
+<li><strong>Tests</strong>: per-language scanner fixtures (string/comment false positives, template literals, multiline imports, depth edge cases), MAP/symbols determinism across rebuilds, ignore handling, staleness transitions, retrieval ranking, CLI exit codes</li>
+</ul>
+<p><strong>Deferred (v1+, documented, not silently dropped):</strong> more languages (Java, Ruby, PHP, C#), tree-sitter-grade AST parsing, cross-package import resolution, incremental rebuilds, per-ecosystem <code>.ctxignore</code> templates, and an MCP server exposing <code>ask</code> to editors.</p></article>
+<aside class="aside"><div class="aside-card"><h2>At a glance</h2><dl class="fact-grid"><div class="fact"><dt>Repository</dt><dd><a href="https://github.com/shivang-jindal/ctxc" rel="noopener noreferrer">shivang-jindal/ctxc ↗</a></dd></div><div class="fact"><dt>Visibility</dt><dd>Public</dd></div><div class="fact"><dt>Language</dt><dd>JavaScript</dd></div><div class="fact"><dt>License</dt><dd>Apache-2.0</dd></div><div class="fact"><dt>Stars</dt><dd>0</dd></div><div class="fact"><dt>Open issues</dt><dd>0</dd></div><div class="fact"><dt>Last updated</dt><dd>2026-10-25</dd></div><div class="fact"><dt>Created</dt><dd>2026-10-25</dd></div><div class="fact"><dt>Package</dt><dd><code>@shivang-jindal/ctxc</code></dd></div><div class="fact"><dt>Version</dt><dd>0.1.0</dd></div><div class="fact"><dt>Commands</dt><dd><code>ctxc</code></dd></div><div class="fact"><dt>Node</dt><dd>&gt;=20</dd></div><div class="fact"><dt>Runtime deps</dt><dd>0</dd></div><div class="fact"><dt>Topics</dt><dd><code>agent</code> <code>code-intelligence</code> <code>codebase-map</code> <code>context</code> <code>llm</code> <code>static-analysis</code> <code>symbols</code></dd></div></dl></div>
+<div class="aside-card"><h2>Links</h2><p><a class="button" href="https://github.com/shivang-jindal/ctxc" rel="noopener noreferrer">Open on GitHub ↗</a></p><p><a class="button ghost" href="../index.html">← All repositories</a></p></div>
+<div class="aside-card"><h2>More in CLI &amp; developer tools</h2><ul class="plain"><li><a href="../projects/claude-forge.html">claude-forge</a></li><li><a href="../projects/dep-doctor.html">dep-doctor</a></li><li><a href="../projects/dxlint.html">dxlint</a></li><li><a href="../projects/firstday.html">firstday</a></li></ul></div></aside></div>
+</main><footer><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="32" height="32"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><span>30 repositories. Independent by design.</span><a href="https://github.com/shivang-jindal">GitHub profile ↗</a><span class="copyright">© 2026</span></footer><script src="../assets/app.js" defer></script></body>
+</html>

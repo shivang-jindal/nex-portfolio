@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#050805"><meta name="description" content="Turn a flaky bug report into a minimal, deterministic reproduction."><title>minrepro — NEX Open Source</title><link rel="icon" type="image/svg+xml" href="../assets/nex-logo.svg"><link rel="stylesheet" href="../assets/style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="topbar"><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="38" height="38"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><nav aria-label="Main navigation"><a href="../index.html">Projects</a><a href="../roadmap.html">Roadmap</a><a href="../SUBDOMAINS.md">Subdomains</a><a href="../index.html#feedback">Feedback</a></nav></header><main id="main">
+<section class="detail-hero">
+  <div class="wrap detail-hero-inner"><img class="detail-logo" src="../assets/nex-logo.svg" alt="NEX brand mark" width="96" height="96">
+  <div><p class="eyebrow"><a href="../index.html">PORTFOLIO</a> / CLI &amp; developer tools</p><h1>minrepro</h1><p class="lead">Turn a flaky bug report into a minimal, deterministic reproduction.</p>
+  <div class="badges"><span class="badge ok">PUBLIC</span><span class="badge ">JavaScript</span><span class="badge ">Apache-2.0</span></div></div></div>
+</section>
+<div class="wrap detail-layout"><article class="doc"><h2 id="overview">Repository details</h2><p><a href="https://github.com/shivang-jindal/minrepro/actions/workflows/ci.yml" rel="noopener noreferrer"><img class="inline-img" src="https://github.com/shivang-jindal/minrepro/actions/workflows/ci.yml/badge.svg" alt="ci" loading="lazy"></a></p>
+<blockquote><strong>A 400-word bug report becomes a 20-line deterministic reproduction.</strong></blockquote>
+<blockquote>Maintainers ask for it in their issue template. Reporters run it in one command.</blockquote>
+<p><strong>Archetype:</strong> CLI + GitHub App · <strong>Buzz:</strong> 🔥🔥🔥 · <strong>Overpowered:</strong> 💊💊💊💊💊 · <strong>Difficulty:</strong> Hard (this is the point)</p>
+<hr>
+<h2 id="install">Install</h2>
+<p>Requires Node.js &gt;= 20. Zero dependencies — nothing to install besides this package.</p>
+<pre class="code"><code class="language-bash">
+npm install -g minrepro    # or: npx minrepro --help (no install)
+minrepro --help
+</code></pre>
+<h2 id="60-second-demo">60-second demo</h2>
+<pre class="code"><code class="language-bash">
+node src/cli.js run --repro repro.js --input input.json
+</code></pre>
+<h2 id="the-problem">The problem</h2>
+<p>Open source runs on a broken handshake:</p>
+<p><strong>Reporter:</strong> &quot;it crashes when I do X&quot; (with 400 words, a partial log, three screenshots, their OS, their Node version, and a config they forgot to mention).</p>
+<p><strong>Maintainer:</strong> &quot;please provide a minimal reproduction.&quot;</p>
+<p>Neither side is at fault. Minimal reproduction is <em>genuinely hard work</em> — it requires understanding the system well enough to know which parts matter. It is also the single highest-leverage artifact in the entire bug lifecycle:</p>
+<ul>
+<li>Without it: the issue sits for months, gets 3 &quot;same here&quot; comments, and is eventually closed by a stale bot. The bug ships forever.</li>
+<li>With it: fixed in hours, becomes a regression test, and the reporter feels seen.</li>
+</ul>
+<p>The whole ecosystem has decided the correct answer is to <em>ask humans to do more work</em>, twice, on both sides.</p>
+<h2 id="the-idea">The idea</h2>
+<pre class="code"><code class="language-bash">
+$ minrepro https://github.com/acme/sdk/issues/4471
+  ├─ ingest      repro steps + stack trace + versions parsed from issue
+  ├─ provision   acme/sdk@main · container · node 22 · deps pinned
+  ├─ locate      reproduced! ✅  test/http/upload.test.ts:88  &quot;500 on large body&quot;
+  ├─ minimize
+  │    inputs    842 KB → 12 KB payload (ddmin, 31 runs)
+  │    code      1,204 → 47 lines (AST delta-debug, 61 runs)
+  │    env       41 env vars → 2 · deps 38 → 6
+  ├─ bisect      offending commit: 9c1f2ab (2 weeks ago) &quot;refactor: stream pipeline&quot;
+  └─ output      repro.ts (20 lines) · Dockerfile · report.md
+
+$ minrepro post
+  → comment posted on #4471 with the repro attached + bisect result
+</code></pre>
+<p>The output is a <strong>self-contained, deterministic, human-readable</strong> reproduction: one file, one command to run, green/red oracle, pinned environment, and the commit that caused it. It pastes into the issue as a comment and drops straight into the maintainer&#39;s test suite as a regression test.</p>
+<h2 id="why-it-s-overpowered">Why it&#39;s overpowered</h2>
+<ul>
+<li><strong>It&#39;s the missing machine in the handshake.</strong> Every other tool optimizes triage, labels, or duplicates. Nothing turns <em>unstructured human frustration</em> into <em>executable ground truth.</em> That&#39;s the actual bottleneck.</li>
+<li><strong>It&#39;s valuable to both sides simultaneously</strong> — rare in developer tooling. Reporters get faster fixes; maintainers get clean queues.</li>
+<li><strong>It produces regression tests for free.</strong> The minimized repro <em>is</em> the test. Maintainers who try it once never go back.</li>
+<li><strong>Deterministic reproduction is the hard part of AI-assisted debugging too.</strong> This becomes infrastructure for the agent era, not a competitor to it.</li>
+<li><strong>It&#39;s genuinely hard, which is why it doesn&#39;t exist.</strong> The difficulty <em>is</em> the moat. ddmin + tree-sitter + bisect + sandboxing + determinism is a real systems problem, and it&#39;s a fun one — great recruiting signal for contributors.</li>
+</ul>
+<h2 id="who-wants-it">Who wants it</h2>
+<ul>
+<li><strong>Maintainers</strong> of any project with &gt;50 open issues (the target user).</li>
+<li><strong>Bug reporters</strong> — even a partial success (&quot;we shrank the payload 70×&quot;) makes their issue 5× more likely to get attention.</li>
+<li><strong>Companies</strong> whose support teams file internal bug reports (huge, quiet willingness to pay).</li>
+<li><strong>CI systems</strong> — auto-repro on every flaky/failing test.</li>
+</ul>
+<h2 id="features">Features</h2>
+<p><strong>v0 (weekend):</strong> one language (TypeScript/Node). Given a failing test command, shrink the <em>inputs</em> using property-based shrinking (<code>fast-check</code>). Output a single self-contained test file. That alone is a demo people want.</p>
+<p><strong>v1:</strong></p>
+<ul>
+<li>GitHub App: <code>minrepro &lt;issue-url&gt;</code> parses the report, provisions the repo, and hunts for a matching failing test</li>
+<li>AST delta-debugging with <code>tree-sitter</code> to remove code that isn&#39;t needed</li>
+<li>environment minimization (env vars, deps, config files)</li>
+<li><code>git bisect</code> integration using the minimized repro as the oracle</li>
+<li>deterministic harness: seeded RNG, frozen clock, fixed timezone/locale, single-threaded scheduler</li>
+<li>sandboxed execution: container, no network, resource caps</li>
+</ul>
+<p><strong>v2:</strong></p>
+<ul>
+<li>multiple languages (Python, Go, Rust)</li>
+<li>microVM (Firecracker/Kata) isolation for fully untrusted reports</li>
+<li>nondeterminism handling: record/replay (<code>rr</code>), failure-signature clustering (&quot;this flaky failure reproduces 3/10 runs; confidence reported honestly&quot;)</li>
+<li><code>minrepro attach</code> for CI: auto-repro every flaky test failure in your own pipeline</li>
+<li>ecosystem integrations: attaches minimized repros to Jira/Linear/Zendesk</li>
+</ul>
+<h2 id="architecture">Architecture</h2>
+<pre class="code"><code class="language-">
+                    ┌─────────── ingest ───────────┐
+ issue/PR/CI fail → │ NLP-lite parse · stack trace  │ → ReproSpec
+                    │ version pins · env hints      │
+                    └──────────────┬───────────────┘
+                                   ▼
+                        ┌── provision (container) ──┐
+                        │ checkout @ sha · deps     │
+                        │ determinism harness on    │
+                        └──────────────┬────────────┘
+                                       ▼
+   ┌──────────────────── locate: find the oracle ───────────────────┐
+   │ 1. replay issue steps directly (scripted)                      │
+   │ 2. search existing tests by stack/keyword similarity           │
+   │ 3. synthesize a probe harness (bisect-style)                   │
+   └────────────────────────────┬───────────────────────────────────┘
+                                ▼
+              ┌─────────────── minimize (loop) ───────────────┐
+              │ oracle = deterministic fail signature         │
+              │  • input shrink   (ddmin / property shrink)   │
+              │  • code shrink    (AST delta-debug, t-s)      │
+              │  • env shrink     (vars, deps, config)        │
+              │  each step verified against the SAME oracle   │
+              └────────────────────┬──────────────────────────┘
+                                   ▼
+              ┌──── finalize ────┐   ┌──── report/post ────┐
+              │ bisect w/ oracle │   │ repro + Dockerfile  │
+              │ final verify ×N  │   │ issue comment / gist│
+              └──────────────────┘   └─────────────────────┘
+</code></pre>
+<p>Three ideas carry the whole thing:</p>
+<ol>
+<li><strong>The oracle is sacred.</strong> Minimization only removes something if the failure signature still matches after removal. Everything else is bookkeeping.</li>
+<li><strong>Hierarchical shrinking.</strong> Big structured inputs shrink structurally (arrays, then objects, then strings) <em>before</em> byte-level ddmin — orders of magnitude fewer executions.</li>
+<li><strong>Determinism is a first-class stage, not an afterthought.</strong> The harness pins RNG, clock, locale, TZ, and scheduler before the first minimization run. A non-deterministic oracle makes all of this impossible.</li>
+</ol>
+<h2 id="growth-loop">Growth loop</h2>
+<ol>
+<li><strong>The App posts a minimized repro on a real issue.</strong> Every maintainer who receives one becomes an advocate — and links to it in their issue template (&quot;run <code>npx minrepro</code> before filing&quot;). That&#39;s your install loop, from inside.</li>
+<li><strong>Issue-template ubiquity.</strong> One line in a YAML template becomes the distribution channel across thousands of repos.</li>
+<li><strong>&quot;We reproduced 312 issues this month&quot;</strong> weekly dashboard → inherently shareable stats.</li>
+<li><strong>Ecosystem reports:</strong> &quot;the most-unreproducible bugs in open source&quot; — deterministic, interesting, link-magnet.</li>
+</ol>
+<h2 id="competitors-wedge">Competitors &amp; wedge</h2>
+<div class="table-wrap"><table><thead><tr><th>Existing</th><th>Gap you exploit</th></tr></thead><tbody><tr><td><code>creduce</code> / <code>halfempty</code> / <code>picire</code></td><td>C/parse-tree focused; no issue ingestion, no git, no determinism</td></tr><tr><td>Property-based shrinking</td><td>Only for property tests; requires the reporter to have written one</td></tr><tr><td><code>rr</code> / record-replay</td><td>Captures nondeterminism, doesn&#39;t minimize or integrate with issues</td></tr><tr><td>LLM &quot;repro this for me&quot; demos</td><td>No determinism, no minimization guarantees, no sandboxing</td></tr></tbody></table></div>
+<p><strong>Wedge:</strong> end-to-end (issue URL → posted repro), deterministic, and it knows when to <em>report honest failure</em> with partial results.</p>
+<h2 id="48-hour-mvp">48-hour MVP</h2>
+<ol>
+<li><strong>Day 1 AM:</strong> input shrinking for a failing test in a Node repo. Wire <code>fast-check</code> as a harness wrapper: given a failing property, print the shrunk input.</li>
+<li><strong>Day 1 PM:</strong> run it on 3 real issues from popular repos that have &quot;needs repro&quot; labels. Save the outputs.</li>
+<li><strong>Day 2 AM:</strong> write the report generator: single-file repro + before/after table + bisect result (manual bisect is fine for the demo).</li>
+<li><strong>Day 2 PM:</strong> post the three minimized repros as comments on those issues. The maintainer replies <em>are</em> your validation, and they double as testimonials.</li>
+</ol>
+<h2 id="monetization-open-core">Monetization (open core)</h2>
+<ul>
+<li>Free: CLI, self-hosted, one language, forever.</li>
+<li><strong>Maintainer tier:</strong> hosted App, private repos, queue dashboard, integration with Linear/Jira, higher concurrency.</li>
+<li><strong>Enterprise/Support:</strong> microVM isolation, on-prem corpus, SLA, support-ticket ingestion, compliance (SOC2-ready reporting).</li>
+</ul>
+<h2 id="risks">Risks</h2>
+<ul>
+<li><strong>Nondeterministic bugs.</strong> Report reproduction <em>confidence</em> honestly; support record/replay; never fake certainty.</li>
+<li><strong>Timeouts and cost.</strong> Every minimization run is bounded; budgets per issue; partial results are always valuable, ship them.</li>
+<li><strong>Executing untrusted code.</strong> The most dangerous part: sandbox everything, no network, drop privileges, consider microVMs for the hosted tier.</li>
+<li><strong>False attribution (bisect blames the wrong commit).</strong> Always verify the final minimized repro at both bisect endpoints before claiming.</li>
+</ul>
+<h2 id="build-test">Build &amp; test</h2>
+<p>Zero runtime dependencies - Node &gt;= 20 only. No <code>npm install</code>, no lockfile.</p>
+<p>Note: the suite performs ~140 <strong>real</strong> child-process probes (that is the product&#39;s own execution model, not test overhead), so on hosts with aggressive AV scanning <code>node --test test/</code> takes a few minutes. Keep it green, don&#39;t trim it.</p>
+<pre class="code"><code class="language-bash">
+# run from the minrepro directory
+node src/cli.js --help
+node src/cli.js run --repro repro.js --input input.json   # oracle -&gt; shrink -&gt; verify xN -&gt; repro/
+node src/cli.js verify repro/ -n 5                        # replay the artifact ×5 (real runs, probe-cache bypass)
+node src/cli.js bisect --repo &lt;git-dir&gt; --oracle repro/ --range v1..HEAD
+node --test test/                                         # 97 tests
+</code></pre>
+<h2 id="v0-status">v0 status</h2>
+<p><strong>Shipped, covered by 97 passing tests:</strong></p>
+<ul>
+<li><strong>Run pipeline</strong>: oracle calibration (N probes classify the bug deterministic / flaky / could-not-reproduce) -&gt; input shrinking (structured JSON walker with a deduped probe cache; line-level ddmin for everything else) -&gt; code minimization (dead-line removal, stack-cited lines protected, every candidate syntax-checked before it is probed) -&gt; env minimization (noise vars removed against an allowlist) -&gt; final verify xN with cache bypass, so a flaky oracle can never launder a cached pass into &quot;verified&quot;</li>
+<li><strong>Signatures</strong>: a normalized failure identity - absolute paths, line numbers, UUIDs/hex/timestamps templated out; the exit code participates; a flaky oracle surfaces as distinct signatures rather than a fake match</li>
+<li><strong>Artifacts</strong>: <code>repro/</code> with <code>report.md</code> (before/after tables, per-stage accept/reject log, budget notes, confidence badge), <code>repro.json</code> (machine schema including the minimized env), the minimized input and script, and run scripts; <code>minrepro verify</code> replays the artifact including the recorded env</li>
+<li><strong>Honest artifacts</strong>: no timestamps anywhere in the artifact set (two identical runs are byte-identical); <code>verify</code> on an incomplete artifact dir is a usage error, not &quot;could not reproduce&quot;; artifacts that keep env values say so loudly (repro/ is sensitive when the launch env held credentials)</li>
+<li><strong><code>--report-format md|json</code></strong>: md (default) keeps the human <code>report.md</code>; json writes a byte-deterministic <code>report.json</code> (`{title, signature, stages:[{name, before, after, accepted}], confidence, exitCode}`) and keeps <code>report.md</code> OFF</li>
+<li><strong>Bisect</strong>: walks a real git range with the minimized oracle, re-verifies the culprit N times, checks both endpoints (never blames the wrong commit), and detects the &quot;already fixed&quot; case honestly</li>
+<li><strong>Budgets</strong>: per-stage probe budgets with honest partial results (exit 1, smallest achieved, next candidates) - never a silent truncation</li>
+<li><strong>Execution hygiene</strong>: clean-env probes, temp working dirs, per-probe timeout with process-tree kill, capped output</li>
+<li><strong>Exit codes</strong>: 0 verified / 1 partial (documented in report.md) / 2 usage / 3 could-not-reproduce</li>
+<li><strong>Tests</strong>: signature normalization (paths/lines/UUIDs/timestamps), exact- minimum JSON shrink with probe-count assertions, ddmin line sets, stack-protected code shrink, env allowlists, oracle calibration + flaky + timeout paths, an end-to-end pipeline artifact check, bisect over throwaway git repos (with real-probe-count assertions), verify-is-N-real- runs regression, exec hygiene, budgets, and CLI exit codes</li>
+</ul>
+<p><strong>Deferred (v1+, per SPEC section 14):</strong> <code>minrepro post</code> (publishing the repro as a GitHub issue comment), languages beyond JS/TS/Node, model-assisted step scripting, and record/replay. v2: Python/Go/Rust harnesses, microVM sandboxing, <code>attach</code> CI mode, Linear/Jira integration.</p></article>
+<aside class="aside"><div class="aside-card"><h2>At a glance</h2><dl class="fact-grid"><div class="fact"><dt>Repository</dt><dd><a href="https://github.com/shivang-jindal/minrepro" rel="noopener noreferrer">shivang-jindal/minrepro ↗</a></dd></div><div class="fact"><dt>Visibility</dt><dd>Public</dd></div><div class="fact"><dt>Language</dt><dd>JavaScript</dd></div><div class="fact"><dt>License</dt><dd>Apache-2.0</dd></div><div class="fact"><dt>Stars</dt><dd>0</dd></div><div class="fact"><dt>Open issues</dt><dd>0</dd></div><div class="fact"><dt>Last updated</dt><dd>2026-10-25</dd></div><div class="fact"><dt>Created</dt><dd>2026-10-25</dd></div><div class="fact"><dt>Package</dt><dd><code>minrepro</code></dd></div><div class="fact"><dt>Version</dt><dd>0.1.0</dd></div><div class="fact"><dt>Commands</dt><dd><code>minrepro</code></dd></div><div class="fact"><dt>Node</dt><dd>&gt;=20</dd></div><div class="fact"><dt>Runtime deps</dt><dd>0</dd></div><div class="fact"><dt>Topics</dt><dd><code>bisect</code> <code>bug-report</code> <code>ddmin</code> <code>delta-debugging</code> <code>minimization</code> <code>repro</code></dd></div></dl></div>
+<div class="aside-card"><h2>Links</h2><p><a class="button" href="https://github.com/shivang-jindal/minrepro" rel="noopener noreferrer">Open on GitHub ↗</a></p><p><a class="button ghost" href="../index.html">← All repositories</a></p></div>
+<div class="aside-card"><h2>More in CLI &amp; developer tools</h2><ul class="plain"><li><a href="../projects/claude-forge.html">claude-forge</a></li><li><a href="../projects/ctxc.html">ctxc</a></li><li><a href="../projects/dep-doctor.html">dep-doctor</a></li><li><a href="../projects/dxlint.html">dxlint</a></li></ul></div></aside></div>
+</main><footer><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="32" height="32"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><span>30 repositories. Independent by design.</span><a href="https://github.com/shivang-jindal">GitHub profile ↗</a><span class="copyright">© 2026</span></footer><script src="../assets/app.js" defer></script></body>
+</html>

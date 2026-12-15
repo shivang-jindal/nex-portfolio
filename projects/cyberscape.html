@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#050805"><meta name="description" content="Network resilience workbench with observed RIPE RIS route data and explicit tabletop models."><title>CyberScape — NEX Open Source</title><link rel="icon" type="image/svg+xml" href="../assets/nex-logo.svg"><link rel="stylesheet" href="../assets/style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="topbar"><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="38" height="38"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><nav aria-label="Main navigation"><a href="../index.html">Projects</a><a href="../roadmap.html">Roadmap</a><a href="../SUBDOMAINS.md">Subdomains</a><a href="../index.html#feedback">Feedback</a></nav></header><main id="main">
+<section class="detail-hero">
+  <div class="wrap detail-hero-inner"><img class="detail-logo" src="../assets/nex-logo.svg" alt="NEX brand mark" width="96" height="96">
+  <div><p class="eyebrow"><a href="../index.html">PORTFOLIO</a> / Web &amp; data workbenches</p><h1>CyberScape</h1><p class="lead">Network resilience workbench with observed RIPE RIS route data and explicit tabletop models.</p>
+  <div class="badges"><span class="badge ok">PUBLIC</span><span class="badge ">TypeScript</span><span class="badge ">MIT</span></div></div></div>
+</section>
+<div class="wrap detail-layout"><article class="doc"><h2 id="overview">Repository details</h2><blockquote><strong>Network resilience workbench with observed RIPE RIS route data and explicit tabletop models.</strong></blockquote>
+<p><a href="https://github.com/shivang-jindal/CyberScape/actions/workflows/ci.yml" rel="noopener noreferrer"><img class="inline-img" src="https://github.com/shivang-jindal/CyberScape/actions/workflows/ci.yml/badge.svg" alt="CI" loading="lazy"></a> <img class="inline-img" src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" loading="lazy"> <a href="https://www.typescriptlang.org/" rel="noopener noreferrer"><img class="inline-img" src="https://img.shields.io/badge/TypeScript-5.7-blue" alt="TypeScript" loading="lazy"></a> <a href="https://react.dev/" rel="noopener noreferrer"><img class="inline-img" src="https://img.shields.io/badge/React-18-61dafb" alt="React" loading="lazy"></a> <a href="https://expressjs.com/" rel="noopener noreferrer"><img class="inline-img" src="https://img.shields.io/badge/Express-4-lightgrey" alt="Express" loading="lazy"></a> <a href="https://vite.dev/" rel="noopener noreferrer"><img class="inline-img" src="https://img.shields.io/badge/Vite-6-646cff" alt="Vite" loading="lazy"></a></p>
+<hr>
+<h2 id="what-it-is">What it is</h2>
+<p>CyberScape is a deterministic digital twin for internet infrastructure that you can browse, compare, and stress-test. Every asset is a pure function of its seed: topology, capacity, latency, peering, redundancy, exposure, and failure domains all derive from the same 32-bit value. Share the seed and anyone reconstructs the same network.</p>
+<p>The repository is a complete open-source product:</p>
+<ul>
+<li><strong>Client</strong> — React 18, Vite 6, TypeScript, Tailwind v4, React Router, TanStack Query</li>
+<li><strong>Server</strong> — Express 4, Zod-validated API, structured logging, security middleware</li>
+<li><strong>Shared</strong> — one Zod schema and constant catalogue for runtime and types</li>
+<li><strong>Engine</strong> — pure functions, no database required, fully reproducible</li>
+</ul>
+<h2 id="resilience-studies">Resilience studies</h2>
+<p>CyberScape supports tabletop resilience planning. Create a named study with explicit assumptions and a seed, run an outage or rerouting exercise with that seed, and retain/export the resulting model report. The catalogue is a deterministic illustrative topology; it is not a live map of Internet assets or telemetry. Results must be validated against operator data before operational decisions. Studies are stored in <code>.data/workspaces.json</code> (override with <code>WORKSPACE_FILE</code>) on the server installation. This file is single-installation storage, not accounts or cloud collaboration.</p>
+<hr>
+<h2 id="current-implementation-and-limits">Current implementation and limits</h2>
+<p>The Observed Routes workflow queries the RIPE NCC RIPE RIS BGP State API for one AS and shows the response&#39;s route count, sampled routes, prefixes, origins, peers, query timestamp, and provider coverage note. RIPE RIS collector visibility is partial; this view is not a complete global routing table and does not identify hijacks or validate RPKI. The bundled atlas, analytics, assistant, and outage simulations use illustrative data and are not a live Internet infrastructure twin. Saved studies are stored on the local server installation.</p>
+<p>Some sections below describe the original product vision and aspirational capabilities. They are not a claim that those functions are implemented. See SPEC.md for the vision and this section for present behavior.</p>
+<h2 id="features">Features</h2>
+<h3 id="infrastructure-atlas">Infrastructure atlas</h3>
+<ol>
+<li><strong>Asset catalogue</strong> — 14 infrastructure assets, from subsea systems and IXPs to data centres and access gateways.</li>
+<li><strong>Search and filters</strong> — by free text, category, region, and lifecycle status.</li>
+<li><strong>Risk ranking</strong> — deterministic risk score derived from status and seed.</li>
+<li><strong>Asset dossier</strong> — summary, six metrics, a 12-point history, and related assets.</li>
+<li><strong>Analytics overview</strong> — totals by status and category, average risk, top five exposures.</li>
+<li><strong>Shareable views</strong> — encode the current asset and filters into a URL-safe token.</li>
+</ol>
+<h3 id="deterministic-topology">Deterministic topology</h3>
+<ol>
+<li><strong>Seeded PRNG</strong> — FNV-1a seed derivation plus Mulberry32, identical on every platform.</li>
+<li><strong>Infrastructure archetypes</strong> — backbone, subsea, metro, edge, satellite, exchange, data centre, access, and transit.</li>
+<li><strong>Status model</strong> — nominal, degraded, and critical assets with distinct risk behaviour.</li>
+<li><strong>History series</strong> — a comparable 12-period resilience trend per asset.</li>
+<li><strong>Related-asset graph</strong> — category neighbours plus cross-category discovery.</li>
+<li><strong>Seed explanation</strong> — the assistant describes exactly how the seed propagates.</li>
+</ol>
+<h3 id="simulation-lab">Simulation lab</h3>
+<ol>
+<li><strong>Six intervention scenarios</strong> — cable cut, DDoS surge, BGP hijack, IXP outage, data centre failure, and traffic reroute.</li>
+<li><strong>Intensity and horizon controls</strong> — 0–1 intensity over 1–72 simulated hours.</li>
+<li><strong>Impact scoring</strong> — severity-weighted, bounded 0–100.</li>
+<li><strong>Timeline projection</strong> — availability, load, and risk at seven checkpoints.</li>
+<li><strong>Cascade analysis</strong> — affected assets with per-entity severity.</li>
+<li><strong>Actionable recommendations</strong> — three targeted steps per scenario.</li>
+</ol>
+<h3 id="assistant-and-integrations">Assistant and integrations</h3>
+<ol>
+<li><strong>Intent-aware architect</strong> — focuses assets, opens pages, and queues simulations from natural language.</li>
+<li><strong>Structured API</strong> — every capability is available headlessly under <code>/api/v1</code>.</li>
+</ol>
+<hr>
+<h2 id="quick-start">Quick start</h2>
+<p>Prerequisites: <strong>Node 20.11+</strong>, <strong>npm 10+</strong>.</p>
+<pre class="code"><code class="language-bash">
+git clone https://github.com/shivang-jindal/CyberScape.git
+cd CyberScape
+npm install
+npm run dev
+</code></pre>
+<ul>
+<li>Web: &lt;http://localhost:5173&gt;</li>
+<li>API: &lt;http://localhost:4000/health&gt;</li>
+</ul>
+<p>Copy <code>.env.example</code> to <code>.env</code> to change ports, CORS origins, or logging.</p>
+<hr>
+<h2 id="scripts">Scripts</h2>
+<div class="table-wrap"><table><thead><tr><th>Command</th><th>Purpose</th></tr></thead><tbody><tr><td><code>npm run dev</code></td><td>API + web with prefixed output</td></tr><tr><td><code>npm run dev:server</code></td><td>API only (tsx watch)</td></tr><tr><td><code>npm run dev:client</code></td><td>Vite dev server only</td></tr><tr><td><code>npm run typecheck</code></td><td>Shared build, then server and client type-checks</td></tr><tr><td><code>npm run lint</code></td><td>ESLint over the whole workspace</td></tr><tr><td><code>npm test</code></td><td>Vitest unit + integration suite</td></tr><tr><td><code>npm run build</code></td><td>Production build for shared, server, and client</td></tr><tr><td><code>npm run verify</code></td><td>The full gate: typecheck → lint → test → build</td></tr><tr><td><code>npm run smoke</code></td><td>Post-deployment smoke test against a running API</td></tr></tbody></table></div>
+<hr>
+<h2 id="api">API</h2>
+<p>All endpoints are under <code>/api/v1</code> and validate input with Zod.</p>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead><tbody><tr><td><code>GET</code></td><td><code>/health</code></td><td>Liveness/uptime probe</td></tr><tr><td><code>GET</code></td><td><code>/api/v1/version</code></td><td>Service name and API version</td></tr><tr><td><code>GET</code></td><td><code>/api/v1/capabilities</code></td><td>Categories, regions, metrics, actions</td></tr><tr><td><code>GET</code></td><td><code>/api/v1/catalog</code></td><td>Search and filter assets</td></tr><tr><td><code>GET</code></td><td><code>/api/v1/catalog/:id</code></td><td>Detail with history and related assets</td></tr><tr><td><code>GET</code></td><td><code>/api/v1/analytics/summary</code></td><td>Portfolio analytics</td></tr><tr><td><code>POST</code></td><td><code>/api/v1/simulate</code></td><td>Run a deterministic intervention</td></tr><tr><td><code>POST</code></td><td><code>/api/v1/ai/chat</code></td><td>Architect reply plus actions</td></tr><tr><td><code>POST</code></td><td><code>/api/v1/share-links</code></td><td>Encode a shareable view</td></tr><tr><td><code>GET</code></td><td><code>/api/v1/share-links/:token</code></td><td>Decode a shareable view</td></tr></tbody></table></div>
+<p>Validation failures return <code>400</code> with a machine-readable <code>issues</code> array. Unknown routes return a structured <code>404</code>, and unexpected failures never leak internals.</p>
+<hr>
+<h2 id="architecture">Architecture</h2>
+<pre class="code"><code class="language-">
+CyberScape/
+├── client/                 # React 18 + Vite 6 + Tailwind v4
+│   └── src/
+│       ├── components/     # shell, network globe, sparkline, toasts
+│       ├── pages/          # overview, atlas, simulator, architect, settings
+│       └── store/          # Zustand filters and selection
+├── server/
+│   └── src/
+│       ├── domain/engine.ts  # deterministic topology + simulation
+│       ├── http/             # routes and middleware
+│       └── app.ts            # testable Express factory
+├── shared/                 # Zod schemas, catalogue, derived types
+└── scripts/                # dev launcher, verify pipeline, smoke test
+</code></pre>
+<p><code>createApp({ config, logger })</code> keeps the HTTP layer testable without binding a port; the engine has no I/O and can be imported anywhere.</p>
+<hr>
+<h2 id="testing">Testing</h2>
+<p>The suite covers deterministic generation, filtering, pagination, risk scoring, simulation bounds, share-link round-trips, assistant intents, validation, and every public endpoint:</p>
+<pre class="code"><code class="language-bash">
+npm test
+</code></pre>
+<hr>
+<h2 id="contributing">Contributing</h2>
+<p>Issues and pull requests are welcome — see CONTRIBUTING.md and the Code of Conduct. Security reports go through SECURITY.md.</p>
+<h2 id="license">License</h2>
+<p>MIT © 2026 Shivang Jindal</p></article>
+<aside class="aside"><div class="aside-card"><h2>At a glance</h2><dl class="fact-grid"><div class="fact"><dt>Repository</dt><dd><a href="https://github.com/shivang-jindal/CyberScape" rel="noopener noreferrer">shivang-jindal/CyberScape ↗</a></dd></div><div class="fact"><dt>Visibility</dt><dd>Public</dd></div><div class="fact"><dt>Language</dt><dd>TypeScript</dd></div><div class="fact"><dt>License</dt><dd>MIT</dd></div><div class="fact"><dt>Stars</dt><dd>0</dd></div><div class="fact"><dt>Open issues</dt><dd>2</dd></div><div class="fact"><dt>Last updated</dt><dd>2026-10-28</dd></div><div class="fact"><dt>Created</dt><dd>2026-10-21</dd></div><div class="fact"><dt>Package</dt><dd><code>cyberscape</code></dd></div><div class="fact"><dt>Version</dt><dd>1.0.0</dd></div><div class="fact"><dt>Node</dt><dd>&gt;=20.11</dd></div><div class="fact"><dt>Runtime deps</dt><dd>0</dd></div></dl></div>
+<div class="aside-card"><h2>Links</h2><p><a class="button" href="https://github.com/shivang-jindal/CyberScape" rel="noopener noreferrer">Open on GitHub ↗</a></p><p><a class="button ghost" href="../index.html">← All repositories</a></p></div>
+<div class="aside-card"><h2>More in Web &amp; data workbenches</h2><ul class="plain"><li><a href="../projects/biosphere.html">BioSphere</a></li><li><a href="../projects/chronos.html">Chronos</a></li><li><a href="../projects/collectflow.html">CollectFlow</a></li><li><a href="../projects/neuralcartographer.html">NeuralCartographer</a></li></ul></div></aside></div>
+</main><footer><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="32" height="32"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><span>30 repositories. Independent by design.</span><a href="https://github.com/shivang-jindal">GitHub profile ↗</a><span class="copyright">© 2026</span></footer><script src="../assets/app.js" defer></script></body>
+</html>

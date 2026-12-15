@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#050805"><meta name="description" content="Invoice and payment collection workflow for small businesses — send, record, follow up, report."><title>CollectFlow — NEX Open Source</title><link rel="icon" type="image/svg+xml" href="../assets/nex-logo.svg"><link rel="stylesheet" href="../assets/style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="topbar"><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="38" height="38"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><nav aria-label="Main navigation"><a href="../index.html">Projects</a><a href="../roadmap.html">Roadmap</a><a href="../SUBDOMAINS.md">Subdomains</a><a href="../index.html#feedback">Feedback</a></nav></header><main id="main">
+<section class="detail-hero">
+  <div class="wrap detail-hero-inner"><img class="detail-logo" src="../assets/nex-logo.svg" alt="NEX brand mark" width="96" height="96">
+  <div><p class="eyebrow"><a href="../index.html">PORTFOLIO</a> / Web &amp; data workbenches</p><h1>CollectFlow</h1><p class="lead">Invoice and payment collection workflow for small businesses — send, record, follow up, report.</p>
+  <div class="badges"><span class="badge ok">PUBLIC</span><span class="badge ">TypeScript</span><span class="badge ">SEE LICENSE IN LICENSE</span><span class="badge ">★ 1</span></div></div></div>
+</section>
+<div class="wrap detail-layout"><article class="doc"><h2 id="overview">Repository details</h2><p>Invoice and payment collection workflow for small businesses: create invoices, send them, record what has been paid, follow up on overdue balances, and report on receivables.</p>
+<p><strong>What CollectFlow is not.</strong> It is not a bank, a payment processor, an accounting authority or a tax adviser. It never holds customer funds and never stores card numbers or CVVs. Online payments are performed by a payment provider or the customer&#39;s bank; <strong>no payment-provider adapter ships with this release</strong> (see docs/INTEGRATIONS.md).</p>
+<h2 id="documentation">Documentation</h2>
+<div class="table-wrap"><table><thead><tr><th>Document</th><th>Contents</th></tr></thead><tbody><tr><td>docs/PRODUCT_SPEC.md</td><td>Business rules: money, totals, numbering, statuses, ledger, reminders, public links, email truthfulness</td></tr><tr><td>docs/ARCHITECTURE.md</td><td>Components, module map, data flow, tenancy, job queue, two rules learned from real defects</td></tr><tr><td>docs/API.md</td><td>Full endpoint reference with permissions, fields, responses and error codes</td></tr><tr><td>docs/INTEGRATIONS.md</td><td>Email (SMTP) setup, sandbox-first workflow, the payment-provider boundary, disconnect/reconnect</td></tr><tr><td>docs/OPERATIONS.md</td><td>Jobs, retries, health checks, logs, backups and restore, deployment order, rollback, incident runbook</td></tr><tr><td>docs/IMPLEMENTATION_PLAN.md</td><td>Phase 0-7 plan as executed, with real file paths</td></tr><tr><td>docs/IMPLEMENTATION_STATUS.md</td><td>Honest completion checklist, commands run, limitations, remaining work</td></tr><tr><td>SECURITY.md</td><td>Security assumptions, threat notes, how to report a vulnerability</td></tr></tbody></table></div>
+<hr>
+<h2 id="1-prerequisites">1. Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Requirement</th><th>Version</th><th>Notes</th></tr></thead><tbody><tr><td>Node.js</td><td><code>&gt;= 20.11</code> (<code>engines</code> in <code>package.json</code>)</td><td>Verified locally on Node <code>v24.20.0</code></td></tr><tr><td>npm</td><td>10 or newer (ships with Node 20+)</td><td>Workspace-aware</td></tr><tr><td>PostgreSQL</td><td>14+</td><td><strong>Optional.</strong> Without <code>DATABASE_URL</code> the app runs on the embedded PGlite PostgreSQL build</td></tr><tr><td>SMTP account</td><td>—</td><td><strong>Optional.</strong> Email is disabled until configured</td></tr></tbody></table></div>
+<blockquote><strong>Windows PowerShell note.</strong> On this machine PowerShell script execution is</blockquote>
+<blockquote>disabled, so the <code>npm.ps1</code> / <code>npx.ps1</code> shims fail. Use <code>npm.cmd</code> and</blockquote>
+<blockquote><code>npx.cmd</code> in PowerShell. On macOS/Linux, <code>npm</code> and <code>npx</code> work normally. The</blockquote>
+<blockquote>repository&#39;s own helper scripts (<code>scripts/dev.mjs</code>, <code>scripts/verify.mjs</code>)</blockquote>
+<blockquote>already invoke <code>npm.cmd</code> internally.</blockquote>
+<p>Optional tools:</p>
+<ul>
+<li><code>npx playwright install chromium</code> — only for the end-to-end tests.</li>
+<li><code>psql</code> — only if you want to inspect a hosted PostgreSQL database directly.</li>
+</ul>
+<hr>
+<h2 id="2-install">2. Install</h2>
+<pre class="code"><code class="language-powershell">
+# Windows PowerShell
+cd &quot;E:\Downloads\SaaS 12345\CollectFlow&quot;
+npm.cmd ci
+npm.cmd run build:shared
+</code></pre>
+<pre class="code"><code class="language-bash">
+# macOS / Linux
+cd CollectFlow
+npm ci
+npm run build:shared
+</code></pre>
+<p><code>npm ci</code> installs all three workspaces (<code>shared</code>, <code>server</code>, <code>client</code>). <code>build:shared</code> compiles <code>@collectflow/shared</code>, which the server and client both consume. Most later commands do this automatically, but doing it once up front surfaces build problems early.</p>
+<hr>
+<h2 id="3-environment-configuration">3. Environment configuration</h2>
+<p>Copy the example file and edit it:</p>
+<pre class="code"><code class="language-powershell">
+Copy-Item .env.example .env     # Windows PowerShell
+</code></pre>
+<pre class="code"><code class="language-bash">
+cp .env.example .env           # macOS / Linux
+</code></pre>
+<p><code>.env.example</code> is the authoritative list of variables. The most important ones:</p>
+<div class="table-wrap"><table><thead><tr><th>Variable</th><th>Required</th><th>Default</th><th>Purpose</th></tr></thead><tbody><tr><td><code>NODE_ENV</code></td><td>no</td><td><code>development</code></td><td><code>development</code> / <code>test</code> / <code>production</code></td></tr><tr><td><code>PORT</code></td><td>no</td><td><code>4000</code></td><td>API port</td></tr><tr><td><code>API_URL</code></td><td>no</td><td><code>http://localhost:4000</code></td><td>Public API URL, used in links and CORS</td></tr><tr><td><code>APP_URL</code></td><td>no</td><td><code>http://localhost:5173</code></td><td>Public web URL; used to build public invoice links</td></tr><tr><td><code>APP_URLS</code></td><td>no</td><td>–</td><td>Extra allowed CORS origins, comma separated</td></tr><tr><td><code>DATABASE_URL</code></td><td>production only</td><td>–</td><td>PostgreSQL connection string. <strong>Empty selects embedded PGlite</strong></td></tr><tr><td><code>PGLITE_DATA_DIR</code></td><td>no</td><td><code>.data/pgdata</code></td><td>PGlite data directory, resolved relative to <code>server/</code></td></tr><tr><td><code>DATABASE_POOL_MAX</code></td><td>no</td><td><code>10</code></td><td>node-postgres pool size</td></tr><tr><td><code>EMAIL_PROVIDER</code></td><td>no</td><td><code>disabled</code></td><td><code>disabled</code> / <code>smtp</code> / <code>log</code> (see §8)</td></tr><tr><td><code>SMTP_HOST</code> <code>SMTP_PORT</code> <code>SMTP_SECURE</code> <code>SMTP_USER</code> <code>SMTP_PASSWORD</code></td><td>with <code>smtp</code></td><td>–</td><td>SMTP connection</td></tr><tr><td><code>FROM_EMAIL</code></td><td>with <code>smtp</code></td><td>–</td><td>Sender address</td></tr><tr><td><code>ENCRYPTION_KEY</code></td><td>to store credentials</td><td>–</td><td>64 hex characters (32 bytes); AES-256-GCM key</td></tr><tr><td><code>WORKER_ENABLED</code></td><td>no</td><td><code>true</code></td><td>Worker switch read by the worker process</td></tr><tr><td><code>WORKER_POLL_INTERVAL_MS</code></td><td>no</td><td><code>2000</code></td><td>Queue poll interval</td></tr><tr><td><code>WORKER_CONCURRENCY</code></td><td>no</td><td><code>3</code></td><td>Jobs claimed per drain pass</td></tr><tr><td><code>WORKER_IN_API</code></td><td>no</td><td>unset</td><td>Set to <code>true</code> to run the worker inside the API process (single-process deployments only)</td></tr><tr><td><code>SESSION_COOKIE_NAME</code></td><td>no</td><td><code>collectflow_session</code></td><td>Session cookie name</td></tr><tr><td><code>SESSION_TTL_HOURS</code></td><td>no</td><td><code>336</code> (14 days)</td><td>Session lifetime</td></tr><tr><td><code>COOKIE_SECURE</code></td><td>no</td><td><code>true</code> when <code>NODE_ENV=production</code></td><td>HTTPS-only cookie flag</td></tr><tr><td><code>TRUST_PROXY</code></td><td>no</td><td><code>false</code></td><td>Set <code>true</code> behind a reverse proxy</td></tr><tr><td><code>LOG_LEVEL</code></td><td>no</td><td><code>info</code></td><td><code>fatal</code>…<code>silent</code></td></tr><tr><td><code>RATE_LIMIT_WINDOW_MS</code></td><td>no</td><td><code>60000</code></td><td>Rate-limit window</td></tr><tr><td><code>RATE_LIMIT_MAX</code></td><td>no</td><td><code>300</code></td><td>Requests per window per IP for <code>/api/v1</code></td></tr><tr><td><code>AUTH_RATE_LIMIT_MAX</code></td><td>no</td><td><code>20</code></td><td>Requests per window per IP for the webhook route</td></tr><tr><td><code>SEED_EMAIL</code> / <code>SEED_PASSWORD</code></td><td>no</td><td><code>demo@collectflow.test</code> / <code>collectflow-demo-1234</code></td><td>Demo seed credentials</td></tr></tbody></table></div>
+<h3 id="the-env-file-is-not-read-automatically">The <code>.env</code> file is not read automatically</h3>
+<p>The API, worker and CLI read configuration from the <strong>process environment</strong>. Nothing in this repository calls <code>dotenv</code>, so copying <code>.env.example</code> to <code>.env</code> does nothing on its own. Pick one of the three approaches below.</p>
+<p><strong>Option A — import <code>.env</code> into the current shell (works everywhere).</strong></p>
+<pre class="code"><code class="language-powershell">
+# Windows PowerShell, from the repository root
+Get-Content .env | Where-Object { $_ -match &#39;^[A-Za-z_][A-Za-z0-9_]*=&#39; } | ForEach-Object {
+  $name, $value = $_ -split &#39;=&#39;, 2
+  Set-Item -Path &quot;Env:$name&quot; -Value $value
+}
+</code></pre>
+<pre class="code"><code class="language-bash">
+# macOS / Linux, from the repository root
+set -a; . ./.env; set +a
+</code></pre>
+<p>Re-run it in every new shell or terminal tab.</p>
+<p><strong>Option B — pass <code>--env-file</code> to Node (Node &gt;= 20.6).</strong></p>
+<pre class="code"><code class="language-powershell">
+node --env-file=.env server/dist/index.js        # production API
+node --env-file=.env server/dist/worker.js       # production worker
+npx.cmd tsx --env-file=../../.env src/index.ts   # one-off dev run from server/
+</code></pre>
+<p><strong>Option C — set the variables directly in your hosting platform&#39;s secret store.</strong> This is the only option that is appropriate in production.</p>
+<p>Generate an encryption key:</p>
+<pre class="code"><code class="language-bash">
+node -e &quot;console.log(require(&#39;crypto&#39;).randomBytes(32).toString(&#39;hex&#39;))&quot;
+</code></pre>
+<hr>
+<h2 id="4-database">4. Database</h2>
+<h3 id="4-1-the-embedded-pglite-default">4.1 The embedded PGlite default</h3>
+<p>If <code>DATABASE_URL</code> is empty, <code>server/src/db/client.ts</code> starts <code>@electric-sql/pglite</code>, an embedded, file-backed <strong>PostgreSQL 16</strong> build. It speaks real PostgreSQL SQL, so the production migrations, constraints, transactions and window functions behave identically. Data lives in <code>server/.data/pgdata/</code> (controlled by <code>PGLITE_DATA_DIR</code>, resolved relative to <code>server/</code>, which is the working directory npm uses for workspace scripts).</p>
+<p>Use PGlite for local development, tests and CI. <strong>Do not use it in production</strong> — there is one process writer, no network access, and no external backup story.</p>
+<h3 id="4-2-switching-to-hosted-postgresql">4.2 Switching to hosted PostgreSQL</h3>
+<p>Set one variable. No code change, no second schema, no second migration set.</p>
+<pre class="code"><code class="language-bash">
+# macOS / Linux
+export DATABASE_URL=&#39;postgresql://USER:PASSWORD@HOST:5432/collectflow?sslmode=require&#39;
+</code></pre>
+<pre class="code"><code class="language-powershell">
+# Windows PowerShell
+$env:DATABASE_URL = &#39;postgresql://USER:PASSWORD@HOST:5432/collectflow?sslmode=require&#39;
+</code></pre>
+<p>Notes:</p>
+<ul>
+<li><code>DATABASE_URL</code> selects <code>node-postgres</code> (<code>pg</code>) with a pool of <code>DATABASE_POOL_MAX</code>. <code>server/src/db/client.ts</code> enables TLS unless the host is localhost/127.0.0.1/[::1] or the URL says <code>sslmode=disable</code>.</li>
+<li>The connection string is never logged in full. <code>describe</code> prints only <code>postgres://host:port/database</code>.</li>
+<li>Create the database first (for example <code>createdb collectflow</code>), then run the migrations below.</li>
+<li>Any PostgreSQL provider works (Supabase, Neon, RDS, a container). Verify the provider&#39;s own free-tier and quota limits before relying on them; they change.</li>
+</ul>
+<h3 id="4-3-migrations">4.3 Migrations</h3>
+<pre class="code"><code class="language-powershell">
+npm.cmd run db:migrate      # Windows PowerShell
+npm run db:migrate          # macOS / Linux
+</code></pre>
+<p>Applies every pending SQL file from <code>server/drizzle/</code> and is safe to run repeatedly. The migration folder currently contains one file, <code>server/drizzle/0000_redundant_leech.sql</code>, with its journal in <code>server/drizzle/meta/</code>.</p>
+<p><code>server/src/db/migrate-cli.ts</code> picks the same driver the API would use, so the command exercises the real production path. The API and worker also run pending migrations on start (<code>server/src/index.ts</code>, <code>server/src/worker.ts</code>), which means a deployment is never blocked on a forgotten migration.</p>
+<p>To create a new migration after editing <code>server/src/db/schema.ts</code>:</p>
+<pre class="code"><code class="language-powershell">
+npm.cmd run db:generate
+</code></pre>
+<p><code>npm run db:generate</code> runs <code>scripts/generate-migration.mjs</code>, which invokes <code>drizzle-kit generate</code> inside a space-free temporary directory. drizzle-kit resolves its own <code>node_modules</code> with a path join that breaks when the repository path contains a space (this repository lives under <code>E:\Downloads\SaaS 12345\</code>), so the wrapper works around it. Review the generated SQL before committing it.</p>
+<h3 id="4-4-development-seed">4.4 Development seed</h3>
+<pre class="code"><code class="language-powershell">
+npm.cmd run db:seed
+</code></pre>
+<p>Creates one demo organization (&quot;Demo Studio&quot;, USD, <code>America/New_York</code>) with two customers, two sent invoices (one partially paid, one overdue) and three recorded bank transfers. It refuses to run when <code>NODE_ENV=production</code> (<code>server/src/db/seed.ts</code>). It is idempotent: if the demo email already exists it prints a message and does nothing.</p>
+<p>Printed credentials:</p>
+<div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Email</td><td><code>demo@collectflow.test</code></td></tr><tr><td>Password</td><td><code>collectflow-demo-1234</code></td></tr></tbody></table></div>
+<p>Override with <code>SEED_EMAIL</code> / <code>SEED_PASSWORD</code>. <strong>Change or remove this account before exposing the application to anyone.</strong></p>
+<p>A production account starts empty. There is no automatic seeding.</p>
+<hr>
+<h2 id="5-tests">5. Tests</h2>
+<pre class="code"><code class="language-powershell">
+# Unit + integration (Vitest). Each test file boots its own in-memory PGlite
+# instance with the real migrations applied.
+npm.cmd test
+
+# Watch mode
+npm.cmd run test:watch
+
+# End-to-end (Playwright). Requires the seed and a running dev stack.
+npx.cmd playwright install chromium
+npm.cmd run db:migrate
+npm.cmd run db:seed
+npm.cmd run dev            # leave running in another terminal
+npm.cmd run test:e2e
+</code></pre>
+<p><code>vitest.config.ts</code> includes <code>server/tests/**/*.test.ts</code> and <code>shared/src/**/*.test.ts</code>, with <code>fileParallelism: false</code> because each file starts its own embedded PostgreSQL.</p>
+<p>What the suites cover (<code>server/tests/</code>):</p>
+<div class="table-wrap"><table><thead><tr><th>File</th><th>Coverage</th></tr></thead><tbody><tr><td><code>money.test.ts</code></td><td>Minor-unit parsing/formatting, currency exponents, half-away-from-zero rounding, proportional discount allocation, derived status</td></tr><tr><td><code>domain.test.ts</code></td><td>Concurrent invoice numbering, server-side totals, paid/partial, over-allocation rejection, currency mismatch, reversal recalculation, provider webhook replay dedupe, tenant isolation, reminder idempotency and opt-out</td></tr><tr><td><code>api.test.ts</code></td><td>Health endpoints, error envelope, server-side validation, login failure parity, HTTP-only cookie, cross-tenant 404, the customer→invoice→payment→PDF journey, void guard, public token fields and revocation, truthful integration status, webhook refusal, CSV escaping</td></tr><tr><td><code>harness.ts</code></td><td>Boots an in-memory PGlite database with production migrations</td></tr></tbody></table></div>
+<p>Playwright (<code>tests/e2e/</code>) runs <code>journey.spec.ts</code> (desktop) and <code>responsive.spec.ts</code> (Pixel 5 / 360 px) against <code>http://localhost:5173</code>. Override with <code>E2E_BASE_URL</code>.</p>
+<hr>
+<h2 id="6-running-the-application">6. Running the application</h2>
+<h3 id="6-1-everything-at-once-development">6.1 Everything at once (development)</h3>
+<pre class="code"><code class="language-powershell">
+npm.cmd run dev
+</code></pre>
+<p><code>scripts/dev.mjs</code> starts three children with prefixed output and stops all of them on Ctrl+C:</p>
+<div class="table-wrap"><table><thead><tr><th>Process</th><th>Output</th></tr></thead><tbody><tr><td><code>api</code></td><td><code>http://localhost:4000</code></td></tr><tr><td><code>worker</code></td><td>database-backed job queue, no HTTP port</td></tr><tr><td><code>web</code></td><td><code>http://localhost:5173</code> (Vite, proxies <code>/api</code> to the API origin)</td></tr></tbody></table></div>
+<h3 id="6-2-each-process-separately">6.2 Each process separately</h3>
+<pre class="code"><code class="language-powershell">
+npm.cmd run dev:server    # tsx watch server/src/index.ts   -&gt; :4000
+npm.cmd run dev:worker    # tsx watch server/src/worker.ts
+npm.cmd run dev:client    # vite                            -&gt; :5173
+</code></pre>
+<pre class="code"><code class="language-bash">
+npm run dev:server
+npm run dev:worker
+npm run dev:client
+</code></pre>
+<p>The worker is optional for exploring the UI; reminders and scheduled emails require it.</p>
+<hr>
+<h2 id="7-production-build">7. Production build</h2>
+<pre class="code"><code class="language-powershell">
+npm.cmd run build          # shared -&gt; server (tsc) -&gt; client (vite)
+npm.cmd start              # node server/dist/index.js
+npm.cmd run worker:start -w @collectflow/server   # or: node server/dist/worker.js
+</code></pre>
+<p>Build outputs:</p>
+<div class="table-wrap"><table><thead><tr><th>Path</th><th>Contents</th></tr></thead><tbody><tr><td><code>shared/dist</code></td><td>Compiled <code>@collectflow/shared</code></td></tr><tr><td><code>server/dist</code></td><td>Compiled API, worker and migrations lookup</td></tr><tr><td><code>client/dist</code></td><td>Static assets for a CDN or static host</td></tr></tbody></table></div>
+<p>The client build uses <code>tsc --noEmit &amp;&amp; vite build</code>, so a type error fails the build. Vite emits no source maps. <strong>No server variable is bundled into the client</strong>: the browser only ever calls same-origin <code>/api/v1/*</code> paths and holds no token outside the HTTP-only cookie.</p>
+<h3 id="deployment-order">Deployment order</h3>
+<p>Migrate → API → worker → web. Rationale and rollback are in docs/OPERATIONS.md.</p>
+<pre class="code"><code class="language-bash">
+npm ci
+npm run build
+npm run db:migrate          # 1. schema first; both old and new code tolerate it
+# 2. deploy the API, verify /api/v1/health/ready
+# 3. deploy the worker
+# 4. deploy the client, verify APP_URL and CORS
+</code></pre>
+<p>Required production environment: <code>NODE_ENV=production</code>, <code>DATABASE_URL</code>, <code>API_URL</code>, <code>APP_URL</code>, <code>ENCRYPTION_KEY</code>, <code>FROM_EMAIL</code>, and <code>EMAIL_PROVIDER=smtp</code> with SMTP credentials if email should work. Put the client on a static host behind HTTPS, and the API and worker on a Node 20+ host. <code>COOKIE_SECURE</code> defaults to <code>true</code> in production; keep it that way. Set <code>TRUST_PROXY=true</code> if a proxy terminates TLS in front of the API.</p>
+<hr>
+<h2 id="8-email">8. Email</h2>
+<p>Email is <strong>disabled by default</strong> and the UI says &quot;Not connected&quot; until a real provider is configured. The development-only <code>log</code> transport captures messages to <code>server/.data/outbox/</code> and delivers nothing; the API refuses to start with <code>EMAIL_PROVIDER=log</code> when <code>NODE_ENV=production</code>. Full instructions are in docs/INTEGRATIONS.md.</p>
+<hr>
+<h2 id="9-smoke-test">9. Smoke test</h2>
+<p>Run after every deployment.</p>
+<pre class="code"><code class="language-powershell">
+npm.cmd run db:seed                                   # only on a demo database
+node scripts/smoke.mjs http://localhost:4000
+</code></pre>
+<pre class="code"><code class="language-bash">
+npm run db:seed
+node scripts/smoke.mjs https://api.your-domain.example
+</code></pre>
+<p><code>scripts/smoke.mjs</code> checks <code>/api/v1/health/ready</code>, signs in with the demo account, reads the dashboard, invoice list and receivables report, asserts the integrations report a truthful status, and confirms an invalid id is rejected. It prints <code>ok</code>/<code>FAIL</code> per check and exits non-zero on the first failure. It requires the seeded demo account, so do not run it against a production database.</p>
+<hr>
+<h2 id="10-local-quality-gate">10. Local quality gate</h2>
+<pre class="code"><code class="language-powershell">
+npm.cmd run verify
+</code></pre>
+<p>Runs, in order: shared build, server type-check, client type-check, ESLint, unit and integration tests, production build. This is what CI runs (<code>.github/workflows/ci.yml</code>), followed by <code>npm run db:migrate</code> and <code>npm run db:seed</code> against an empty embedded database.</p>
+<hr>
+<h2 id="11-repository-layout">11. Repository layout</h2>
+<pre class="code"><code class="language-">
+CollectFlow/
+├── client/                  React + Vite web app (client/src/**)
+├── server/                  Express API, domain services, worker
+│   ├── drizzle/             Real SQL migrations
+│   └── src/
+│       ├── db/              schema, client (postgres|pglite), seed, migrations
+│       ├── http/routes/     Express routers
+│       ├── integrations/    Email adapter boundary
+│       ├── jobs/            Queue, worker, handlers
+│       ├── pdf/             Invoice PDF renderer
+│       ├── services/        Domain services
+│       └── lib/             Crypto helpers, small utilities
+├── shared/                  Zod schemas, money maths, invoice totals, dates, CSV
+├── scripts/                 dev.mjs, verify.mjs, smoke.mjs, generate-migration.mjs
+├── tests/e2e/               Playwright journeys
+├── .env.example
+└── .github/workflows/ci.yml
+</code></pre>
+<hr>
+<h2 id="12-known-limitations">12. Known limitations</h2>
+<p>Stated up front rather than discovered later. The full list with severity is in docs/IMPLEMENTATION_STATUS.md.</p>
+<ul>
+<li><strong>No payment-provider adapter ships.</strong> The boundary, storage, encryption, verification action and webhook route exist and all report &quot;Configuration required&quot;. Online payment is not available.</li>
+<li><strong>No SMTP delivery receipt.</strong> <code>sent</code> means the provider accepted the message. CollectFlow never claims an email was delivered.</li>
+<li><strong>PGlite is for development and CI only.</strong> Production needs <code>DATABASE_URL</code>.</li>
+<li><strong>No exchange rates.</strong> Amounts are grouped per currency and never added across currencies.</li>
+<li><strong>No email-verification flow or account self-service deletion.</strong> Password reset depends on a working email provider.</li>
+<li><strong>Login is not rate-limited separately.</strong> Authentication endpoints share the global <code>/api/v1</code> limit.</li>
+<li><strong>No OpenAPI document is generated.</strong> <code>docs/API.md</code> is the endpoint reference and is maintained by hand.</li>
+</ul></article>
+<aside class="aside"><div class="aside-card"><h2>At a glance</h2><dl class="fact-grid"><div class="fact"><dt>Repository</dt><dd><a href="https://github.com/shivang-jindal/CollectFlow" rel="noopener noreferrer">shivang-jindal/CollectFlow ↗</a></dd></div><div class="fact"><dt>Visibility</dt><dd>Public</dd></div><div class="fact"><dt>Language</dt><dd>TypeScript</dd></div><div class="fact"><dt>License</dt><dd>SEE LICENSE IN LICENSE</dd></div><div class="fact"><dt>Stars</dt><dd>1</dd></div><div class="fact"><dt>Open issues</dt><dd>0</dd></div><div class="fact"><dt>Last updated</dt><dd>2026-10-20</dd></div><div class="fact"><dt>Created</dt><dd>2026-10-20</dd></div><div class="fact"><dt>Package</dt><dd><code>collectflow</code></dd></div><div class="fact"><dt>Version</dt><dd>1.0.0</dd></div><div class="fact"><dt>Node</dt><dd>&gt;=20.11</dd></div><div class="fact"><dt>Runtime deps</dt><dd>0</dd></div></dl></div>
+<div class="aside-card"><h2>Links</h2><p><a class="button" href="https://github.com/shivang-jindal/CollectFlow" rel="noopener noreferrer">Open on GitHub ↗</a></p><p><a class="button ghost" href="../index.html">← All repositories</a></p></div>
+<div class="aside-card"><h2>More in Web &amp; data workbenches</h2><ul class="plain"><li><a href="../projects/biosphere.html">BioSphere</a></li><li><a href="../projects/chronos.html">Chronos</a></li><li><a href="../projects/cyberscape.html">CyberScape</a></li><li><a href="../projects/neuralcartographer.html">NeuralCartographer</a></li></ul></div></aside></div>
+</main><footer><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="32" height="32"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><span>30 repositories. Independent by design.</span><a href="https://github.com/shivang-jindal">GitHub profile ↗</a><span class="copyright">© 2026</span></footer><script src="../assets/app.js" defer></script></body>
+</html>

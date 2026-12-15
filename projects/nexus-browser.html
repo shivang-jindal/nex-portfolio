@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#050805"><meta name="description" content="Local-first privacy browser with an offline productivity suite, game hub and app store."><title>nexus-browser — NEX Open Source</title><link rel="icon" type="image/svg+xml" href="../assets/nex-logo.svg"><link rel="stylesheet" href="../assets/style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="topbar"><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="38" height="38"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><nav aria-label="Main navigation"><a href="../index.html">Projects</a><a href="../roadmap.html">Roadmap</a><a href="../SUBDOMAINS.md">Subdomains</a><a href="../index.html#feedback">Feedback</a></nav></header><main id="main">
+<section class="detail-hero">
+  <div class="wrap detail-hero-inner"><img class="detail-logo" src="../assets/nex-logo.svg" alt="NEX brand mark" width="96" height="96">
+  <div><p class="eyebrow"><a href="../index.html">PORTFOLIO</a> / NEX ecosystem</p><h1>nexus-browser</h1><p class="lead">Local-first privacy browser with an offline productivity suite, game hub and app store.</p>
+  <div class="badges"><span class="badge warn">PRIVATE</span><span class="badge ">TypeScript</span><span class="badge ">MIT</span></div></div></div>
+</section>
+<div class="wrap detail-layout"><article class="doc"><h2 id="overview">Repository details</h2><p>Nexus is a local-first privacy browser built on Electron, React and SQLite. It is not a Chromium fork: it uses Electron&#39;s web contents for web pages and renders its own chrome and internal pages as React views. Everything the productivity suite creates stays on the machine unless the user explicitly opts into a cloud or AI provider.</p>
+<p>Repository: <code>https://github.com/shivang-jindal/nexus-browser</code> (private).</p>
+<h2 id="what-is-in-this-tree">What is in this tree</h2>
+<ul>
+<li><code>packages/main</code> — Electron main process: window/tab controllers, <code>nexus://</code> protocol, SQLite database and migrations, Zod-validated IPC handlers, services (AI, backup, sync, guard, Tor, VPN, workspace, store, suite).</li>
+<li><code>packages/preload</code> — the typed bridge. Third-party pages receive a metadata-only inert bridge; privileged IPC is never exposed to them.</li>
+<li><code>packages/renderer</code> — React chrome and internal pages, including the Docs/Slides/Forms dashboard, Sheets, Classroom, Videos, Nexus Arcade, Store, privacy centre and settings.</li>
+<li><code>packages/shared</code> — the IPC contract (<code>nexus-api.ts</code>), internal-page registry (<code>internal-pages.ts</code>) and shared primitives. Both processes validate every message with Zod.</li>
+<li><code>apps/companion</code> — local-network companion PWA for sending links and snapshots between your own devices.</li>
+<li><code>resources/brand</code> — canonical SVG brand assets. Generated public copies are not committed.</li>
+<li><code>scripts</code> — build, integrity, feature audit, brand generation and NexHigh staging/verification.</li>
+<li><code>docs</code> — release notes, security/privacy behaviour, feature inventory, Firebase status, NexHigh bundle notes and OS embedding guide.</li>
+</ul>
+<h2 id="feature-snapshot">Feature snapshot</h2>
+<ul>
+<li><strong>Browsing</strong>: tabs in <code>WebContentsView</code>s, workspaces (&quot;Spaces&quot;), tab groups, split view, pinning, sleeping tabs, session snapshots, reading list, page notes, offline archive, history timeline, downloads manager, bookmarks with import/export, local unified search, find-in-page and reader mode.</li>
+<li><strong>Productivity</strong>: local Docs, Slides and Forms with templates; Sheets with a formula subset and CSV; Classroom with courses, assignments, submissions and grades; Videos as a local file index opened by the system player.</li>
+<li><strong>Research AI</strong>: explicit local source selection (full text, not previews), numbered references, <code>UNSUPPORTED:</code> markers, provider/processing-location display, local Ollama by default, cloud providers require explicit upload consent.</li>
+<li><strong>Privacy and security</strong>: Nexus Guard (heuristic local signatures, not an antivirus), firewall, privacy ledger, fingerprinting resistance, per-site permissions and presets, Tor/Tor-only routing that cancels external traffic when unconfirmed, encrypted passphrase backup, encrypted vault.</li>
+<li><strong>Identity and integrations</strong>: device sign-in, personal/work Google sign-in through PKCE, device passkeys, opt-in Drive/Gmail access, Chrome Web Store CRX loading with a compatibility fallback.</li>
+<li><strong>Game-style hub</strong>: <code>nexus://gamehub</code> (Nexus Arcade) with real local progress, levels and quests; <code>nexus://store</code> with first-party apps plus real external game/app destinations.</li>
+</ul>
+<p>The complete IPC surface (350 channels) and internal-page registry are generated into <code>docs/FEATURE-INVENTORY.md</code> and <code>packages/shared/src/types/internal-pages.ts</code>.</p>
+<h2 id="running-and-building">Running and building</h2>
+<p>Requires Node 20+ and native build tooling for <code>better-sqlite3</code>.</p>
+<pre class="code"><code class="language-powershell">
+npm ci
+npm run dev              # main + renderer in watch mode
+npm run build            # brand, node bundles, renderer, integrity manifest
+npm run verify:integrity
+npm run audit:features
+npm test
+npm run test:e2e
+</code></pre>
+<p>Packaged output:</p>
+<pre class="code"><code class="language-powershell">
+npm run make             # electron-builder installer/zip (win-x64)
+npm run package          # unpacked directory
+npm run make:linux:dir   # Linux unpacked directory
+</code></pre>
+<p>The main entry is <code>dist/main/index.cjs</code>. User data, including <code>nexus.sqlite3</code>, lives in Electron&#39;s <code>userData</code> directory; nothing is written to the source tree at runtime.</p>
+<h2 id="privacy-and-cloud-boundaries">Privacy and cloud boundaries</h2>
+<ul>
+<li>Local SQLite is the source of truth. Nothing is uploaded automatically.</li>
+<li>Google sign-in does not upload local suite data. Drive/Gmail scopes exist only when the user enables the Workspace switch.</li>
+<li>Nexus Arcade progress is arithmetic over local records; there is no leaderboard or server.</li>
+<li>Firebase projects are configured per app domain but are shells only. Cloud storage is user-configured and user-paid; no free limits are promised. See <code>docs/FIREBASE.md</code>.</li>
+<li>Tor mode is routing through a user-supplied proxy, not an anonymity guarantee. No antivirus-grade claim is made for Guard.</li>
+</ul>
+<p>Detailed claims, limitations and verification results live in <code>docs/RESEARCH-RELEASE.md</code> and <code>docs/SECURITY-PRIVACY.md</code>.</p>
+<h2 id="embedding-nexus-in-another-operating-system">Embedding Nexus in another operating system</h2>
+<p>See <code>docs/OS-EMBEDDING.md</code> for the supported integration patterns, build/stage/verify flow, launcher and protocol registration, data-directory handling and an explicit list of what is not supported. See <code>docs/OS-EMBEDDING-PROMPT.md</code> for a copy-paste brief you can give to another agent so it starts with full context.</p>
+<p>Short version: Nexus is a native Electron application. An OS must launch it as a native window (or make it the default browser); a web page cannot embed a second native browser process in an iframe.</p></article>
+<aside class="aside"><div class="aside-card"><h2>At a glance</h2><dl class="fact-grid"><div class="fact"><dt>Repository</dt><dd><a href="https://github.com/shivang-jindal/nexus-browser" rel="noopener noreferrer">shivang-jindal/nexus-browser ↗</a></dd></div><div class="fact"><dt>Visibility</dt><dd>Private</dd></div><div class="fact"><dt>Language</dt><dd>TypeScript</dd></div><div class="fact"><dt>License</dt><dd>MIT</dd></div><div class="fact"><dt>Stars</dt><dd>0</dd></div><div class="fact"><dt>Open issues</dt><dd>0</dd></div><div class="fact"><dt>Last updated</dt><dd>2026-12-12</dd></div><div class="fact"><dt>Created</dt><dd>2026-12-12</dd></div><div class="fact"><dt>Package</dt><dd><code>nexus-browser</code></dd></div><div class="fact"><dt>Version</dt><dd>0.1.0</dd></div><div class="fact"><dt>Node</dt><dd>&gt;=20.0.0</dd></div><div class="fact"><dt>Runtime deps</dt><dd>0</dd></div></dl></div>
+<div class="aside-card"><h2>Links</h2><p><a class="button" href="https://github.com/shivang-jindal/nexus-browser" rel="noopener noreferrer">Open on GitHub ↗</a></p><p><a class="button ghost" href="../index.html">← All repositories</a></p></div>
+<div class="aside-card"><h2>More in NEX ecosystem</h2><ul class="plain"><li><a href="../projects/nex-portfolio.html">nex-portfolio</a></li><li><a href="../projects/nexgpt.html">NexGPT</a></li><li><a href="../projects/nexhigh-kali.html">nexhigh-kali</a></li><li><a href="../projects/nexhigh-linux.html">nexhigh-linux</a></li></ul></div></aside></div>
+</main><footer><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="32" height="32"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><span>30 repositories. Independent by design.</span><a href="https://github.com/shivang-jindal">GitHub profile ↗</a><span class="copyright">© 2026</span></footer><script src="../assets/app.js" defer></script></body>
+</html>

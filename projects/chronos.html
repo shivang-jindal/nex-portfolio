@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#050805"><meta name="description" content="Earth observation workbench for discovering satellite scenes and reproducible change briefs."><title>Chronos — NEX Open Source</title><link rel="icon" type="image/svg+xml" href="../assets/nex-logo.svg"><link rel="stylesheet" href="../assets/style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="topbar"><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="38" height="38"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><nav aria-label="Main navigation"><a href="../index.html">Projects</a><a href="../roadmap.html">Roadmap</a><a href="../SUBDOMAINS.md">Subdomains</a><a href="../index.html#feedback">Feedback</a></nav></header><main id="main">
+<section class="detail-hero">
+  <div class="wrap detail-hero-inner"><img class="detail-logo" src="../assets/nex-logo.svg" alt="NEX brand mark" width="96" height="96">
+  <div><p class="eyebrow"><a href="../index.html">PORTFOLIO</a> / Web &amp; data workbenches</p><h1>Chronos</h1><p class="lead">Earth observation workbench for discovering satellite scenes and reproducible change briefs.</p>
+  <div class="badges"><span class="badge ok">PUBLIC</span><span class="badge ">TypeScript</span><span class="badge ">MIT</span></div></div></div>
+</section>
+<div class="wrap detail-layout"><article class="doc"><h2 id="overview">Repository details</h2><blockquote><strong>Earth observation workbench for discovering satellite scenes and organizing reproducible change briefs.</strong></blockquote>
+<p><a href="https://github.com/shivang-jindal/Chronos/actions/workflows/ci.yml" rel="noopener noreferrer"><img class="inline-img" src="https://github.com/shivang-jindal/Chronos/actions/workflows/ci.yml/badge.svg" alt="CI" loading="lazy"></a> <img class="inline-img" src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" loading="lazy"> <a href="https://www.typescriptlang.org/" rel="noopener noreferrer"><img class="inline-img" src="https://img.shields.io/badge/TypeScript-5.7-blue" alt="TypeScript" loading="lazy"></a> <a href="https://react.dev/" rel="noopener noreferrer"><img class="inline-img" src="https://img.shields.io/badge/React-18-61dafb" alt="React" loading="lazy"></a> <a href="https://expressjs.com/" rel="noopener noreferrer"><img class="inline-img" src="https://img.shields.io/badge/Express-4-lightgrey" alt="Express" loading="lazy"></a> <a href="https://vite.dev/" rel="noopener noreferrer"><img class="inline-img" src="https://img.shields.io/badge/Vite-6-646cff" alt="Vite" loading="lazy"></a></p>
+<hr>
+<h2 id="what-it-is">What it is</h2>
+<p>Chronos is a temporal Earth observation workbench. Every satellite layer is a function of time: move the timeline and the planet changes underneath you. Ask the assistant what comes next and get a deterministic, reproducible forecast with confidence bounds — not a black box.</p>
+<p>The repository is a complete open-source product:</p>
+<ul>
+<li><strong>Client</strong> — React 18, Vite 6, TypeScript, Tailwind v4, React Router, TanStack Query</li>
+<li><strong>Server</strong> — Express 4, Zod-validated API, structured logging, security middleware</li>
+<li><strong>Shared</strong> — one Zod schema/constant source of truth for both runtime and types</li>
+</ul>
+<p>The analysis engine is written as pure functions (<code>server/src/domain/engine.ts</code>) so identical requests always produce identical results. That makes every endpoint cacheable, auditable, and testable; production deployments swap the internals for tiled raster / ML inference services without changing contracts.</p>
+<hr>
+<h2 id="current-implementation-and-limits">Current implementation and limits</h2>
+<p>The implemented live-data workflow searches Microsoft Planetary Computer&#39;s STAC API for Landsat Collection 2 Level-2 and Sentinel-2 Level-2A scene metadata by bounding box and date. It returns a bounded metadata page that can be exported as JSON. It does not retrieve raster pixels, create imagery previews, run validated change detection, or forecast environmental outcomes. The globe layers, change detection, forecasting, and scenario outputs elsewhere in this repository are deterministic illustrative models. The older Data Explorer collection catalogue also contains illustrative catalogue entries and should not be treated as live inventory.</p>
+<p>The workbench at <code>/workbench</code> saves named project configurations on the local machine and stores a brief per run, with CSV, JSON, GeoJSON, and printable HTML exports. Its counts, areas, and confidence split come from the same deterministic illustrative model used by <code>/change-detection</code>: they are reproducible for a saved configuration but are not derived from satellite pixels and are not validated change detection. Every export labels that modeling basis. The natural-event section reads NASA EONET open events (embedded snapshot by default, live when <code>SOURCE_MODE=live</code>) and only reports whether those events overlap the project area; it is a cross-check, not a detection source. Projects can be exported and imported as a <code>gods-eye/1</code> envelope to hand an area of interest to another app in the league.</p>
+<p>Some sections below describe the original product vision and aspirational capabilities. They are not a claim that those functions are implemented. See SPEC.md for the vision and this section for present behavior.</p>
+<h2 id="features">Features</h2>
+<h3 id="temporal-globe">Temporal globe</h3>
+<ol>
+<li><strong>4D timeline</strong> — scrub 1984 → 2050 at year, quarter, month, week, or day resolution.</li>
+<li><strong>Animation controls</strong> — play, pause, reverse, and speed from 0.25× to 10×.</li>
+<li><strong>Comparison mode</strong> — pin two years and compare them side by side.</li>
+<li><strong>Layer catalogue</strong> — Landsat, Sentinel-2, Planet NICFI, night lights, urban extents, water, glaciers, coastlines, cropland, sea ice, fire, precipitation, temperature.</li>
+<li><strong>Visualization styles</strong> — natural, false colour, NDVI/EVI/SAVI, NDWI/MNDWI, NDBI, NBR/dNBR, NDSI, thermal, night lights, and false-colour composites.</li>
+<li><strong>Opacity and per-layer toggles</strong> — build a custom stack without losing state.</li>
+<li><strong>Shareable views</strong> — encode camera, time, and layers into a URL-safe token.</li>
+<li><strong>Embed mode</strong> — copy an iframe snippet for any saved view.</li>
+</ol>
+<h3 id="change-detection">Change detection</h3>
+<ol>
+<li><strong>Five algorithms</strong> — CCDC, LandTrendr, BFAST, dynamic world, and classic differencing.</li>
+<li><strong>Typed change events</strong> — deforestation, urbanization, water change, glacier retreat, coastal erosion, fire, agriculture expansion, and more.</li>
+<li><strong>Confidence thresholds and minimum area filters</strong> — no noise polygons.</li>
+<li><strong>Per-type and per-confidence summaries</strong> — counts and hectare totals for reporting.</li>
+</ol>
+<h3 id="forecasting">Forecasting</h3>
+<ol>
+<li><strong>Horizon forecasts</strong> — 1–50 years with lower/upper confidence bounds.</li>
+<li><strong>Multiple models</strong> — Earthformer, Prithvi, ConvLSTM, U-Net, random forest, and linear trend, with scenario conditioning.</li>
+<li><strong>Ensemble metadata</strong> — confidence level, ensemble size, and processing time reported with every result.</li>
+</ol>
+<h3 id="scenarios">Scenarios</h3>
+<ol>
+<li><strong>SSP pathways and policy levers</strong> — carbon pricing, protected areas, reforestation, irrigation efficiency, and urban density.</li>
+<li><strong>Per-layer scenario outputs</strong> — one asset descriptor per requested layer at the horizon year.</li>
+<li><strong>Region and base-year control</strong> — evaluate any bbox back to 1984.</li>
+</ol>
+<h3 id="assistant-and-workflow">Assistant and workflow</h3>
+<ol>
+<li><strong>Intent-aware AI assistant</strong> — maps natural language to globe actions (add layer, set style, run analysis, create scenario, fly to).</li>
+<li><strong>Deterministic, offline-first core</strong> — no external keys required to run, test, or demo the product; connect real providers through configuration.</li>
+</ol>
+<hr>
+<h3 id="workbench-saved-work-and-real-deliverables">Workbench: saved work and real deliverables</h3>
+<p>The workbench is the product&#39;s centre of gravity, not a demo panel:</p>
+<ul>
+<li><strong>Projects</strong> — a named area, window, detector, confidence threshold, and minimum area, stored server-side in <code>server/.data/workspace.json</code>.</li>
+<li><strong>Stored runs</strong> — every execution keeps its result, duration, source mode, and optional note, so the brief survives a reload and can be compared later.</li>
+<li><strong>Exports</strong> — CSV, JSON, a self-contained printable HTML brief, and a <code>gods-eye/1</code> envelope for the other four league apps.</li>
+<li><strong>Provenance</strong> — each brief records the provider, whether it was <code>live</code>, <code>embedded</code>, or <code>cache</code>, and the exact generation time.</li>
+<li><strong>Live or embedded data</strong> — <code>SOURCE_MODE=live</code> queries NASA EONET open events with a 5 s timeout and 10-minute TTL; the committed embedded snapshot keeps clones, CI, and offline machines deterministic.</li>
+<li><strong>Interop</strong> — a native Chronos envelope round-trips exactly; an envelope from a sibling app is narrowed to the area-of-interest hint it carries.</li>
+</ul>
+<pre class="code"><code class="language-bash">
+# Optional: query the live NASA EONET feed instead of the embedded snapshot.
+SOURCE_MODE=live npm run dev
+</code></pre>
+<p>The JSON store is intentional: it needs no service, no native module, and no migration step, while the route layer only depends on the store&#39;s method surface, so a Postgres implementation can drop in later.</p>
+<hr>
+<h2 id="quick-start">Quick start</h2>
+<p>Prerequisites: <strong>Node 20.11+</strong>, <strong>npm 10+</strong>.</p>
+<pre class="code"><code class="language-bash">
+git clone https://github.com/shivang-jindal/Chronos.git
+cd Chronos
+npm install
+npm run dev
+</code></pre>
+<ul>
+<li>Web: &lt;http://localhost:5173&gt;</li>
+<li>API: &lt;http://localhost:4000/health&gt;</li>
+</ul>
+<p>Copy <code>.env.example</code> to <code>.env</code> to change ports, CORS origins, or logging.</p>
+<hr>
+<h2 id="scripts">Scripts</h2>
+<div class="table-wrap"><table><thead><tr><th>Command</th><th>Purpose</th></tr></thead><tbody><tr><td><code>npm run dev</code></td><td>API + web with prefixed output</td></tr><tr><td><code>npm run dev:server</code></td><td>API only (tsx watch)</td></tr><tr><td><code>npm run dev:client</code></td><td>Vite dev server only</td></tr><tr><td><code>npm run typecheck</code></td><td>Shared build, then server and client type-checks</td></tr><tr><td><code>npm run lint</code></td><td>ESLint over the whole workspace</td></tr><tr><td><code>npm test</code></td><td>Vitest unit + integration suite</td></tr><tr><td><code>npm run build</code></td><td>Production build for shared, server, and client</td></tr><tr><td><code>npm run verify</code></td><td>The full gate: typecheck → lint → test → build</td></tr><tr><td><code>npm run smoke</code></td><td>Post-deployment smoke test against a running API</td></tr></tbody></table></div>
+<hr>
+<h2 id="api">API</h2>
+<p>All endpoints are under <code>/api/v1</code> and validate input with Zod.</p>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead><tbody><tr><td><code>GET</code></td><td><code>/health</code></td><td>Liveness/uptime probe</td></tr><tr><td><code>GET</code></td><td><code>/api/v1/version</code></td><td>Service name and API version</td></tr><tr><td><code>GET</code></td><td><code>/api/v1/capabilities</code></td><td>Layers, styles, formats, models</td></tr><tr><td><code>GET</code></td><td><code>/api/v1/layers</code></td><td>Temporal layer catalogue</td></tr><tr><td><code>POST</code></td><td><code>/api/v1/change-detection</code></td><td>Run a change-detection analysis</td></tr><tr><td><code>POST</code></td><td><code>/api/v1/forecasting</code></td><td>Generate a horizon forecast</td></tr><tr><td><code>POST</code></td><td><code>/api/v1/scenarios</code></td><td>Evaluate a policy scenario</td></tr><tr><td><code>POST</code></td><td><code>/api/v1/share-links</code></td><td>Encode a shareable view</td></tr><tr><td><code>GET</code></td><td><code>/api/v1/share-links/:token</code></td><td>Decode a shareable view</td></tr><tr><td><code>POST</code></td><td><code>/api/v1/ai/chat</code></td><td>Assistant reply + globe actions</td></tr><tr><td><code>GET</code></td><td><code>/api/v1/workspace</code></td><td>Projects, runs, and source status</td></tr><tr><td><code>GET</code></td><td><code>/api/v1/sources</code></td><td>Data provider status</td></tr><tr><td><code>POST</code></td><td><code>/api/v1/sources/refresh</code></td><td>Refresh the live provider (or re-affirm the snapshot)</td></tr><tr><td><code>GET</code></td><td><code>/api/v1/projects</code></td><td>List saved projects</td></tr><tr><td><code>POST</code></td><td><code>/api/v1/projects</code></td><td>Save a named project</td></tr><tr><td><code>GET/PATCH/DELETE</code></td><td><code>/api/v1/projects/:id</code></td><td>Read, rename, reconfigure, or delete</td></tr><tr><td><code>POST</code></td><td><code>/api/v1/projects/:id/runs</code></td><td>Run the project into a stored brief</td></tr><tr><td><code>GET</code></td><td><code>/api/v1/projects/:id/runs</code></td><td>Run history</td></tr><tr><td><code>GET</code></td><td><code>/api/v1/runs/:id</code></td><td>One stored run</td></tr><tr><td><code>GET</code></td><td>`/api/v1/projects/:id/export?format=csv\</td><td>json`</td><td>Download the latest brief</td></tr><tr><td><code>GET</code></td><td><code>/api/v1/projects/:id/brief</code></td><td>Printable HTML brief</td></tr><tr><td><code>GET</code></td><td><code>/api/v1/projects/:id/envelope</code></td><td>Portable <code>gods-eye/1</code> envelope</td></tr><tr><td><code>POST</code></td><td><code>/api/v1/league/import</code></td><td>Import an envelope from any league app</td></tr></tbody></table></div>
+<p>Validation failures return <code>400</code> with a machine-readable <code>issues</code> array. Unknown routes return a structured <code>404</code>. Unexpected failures never leak internals — the client sees <code>INTERNAL_ERROR</code> and the server logs the details.</p>
+<hr>
+<h2 id="architecture">Architecture</h2>
+<pre class="code"><code class="language-">
+Chronos/
+├── client/                 # React 18 + Vite 6 + Tailwind v4
+│   └── src/
+│       ├── components/     # shell, timeline, layers, modals, globe
+│       ├── pages/          # globe, change detection, forecasting, scenarios, AI, data, settings
+│       └── store/          # Zustand store (persisted view state)
+├── server/
+│   └── src/
+│       ├── domain/engine.ts  # deterministic analysis + assistant
+│   ├── domain/workbench.ts # stored change brief
+│   ├── providers/          # live feed + embedded snapshot
+│   ├── store/              # atomic JSON persistence
+│       ├── http/             # routes and middleware
+│       └── app.ts            # testable Express factory
+├── shared/                 # Zod schemas, constants, derived types
+└── scripts/                # dev launcher, verify pipeline, smoke test
+</code></pre>
+<p>The server exports <code>createApp({ config, logger })</code> so integration tests exercise the real middleware stack without binding a port.</p>
+<hr>
+<h2 id="testing">Testing</h2>
+<p>40 tests cover the deterministic engine, validation, error handling, workspace persistence, exports, league envelopes, and every public endpoint:</p>
+<pre class="code"><code class="language-bash">
+npm test
+</code></pre>
+<p>Tests use Vitest and Supertest against the real Express app with rate limiting disabled for the <code>test</code> environment.</p>
+<hr>
+<h2 id="contributing">Contributing</h2>
+<p>Issues and pull requests are welcome — see CONTRIBUTING.md and the Code of Conduct. Security reports go through SECURITY.md.</p>
+<h2 id="license">License</h2>
+<p>MIT © 2026 Shivang Jindal</p></article>
+<aside class="aside"><div class="aside-card"><h2>At a glance</h2><dl class="fact-grid"><div class="fact"><dt>Repository</dt><dd><a href="https://github.com/shivang-jindal/Chronos" rel="noopener noreferrer">shivang-jindal/Chronos ↗</a></dd></div><div class="fact"><dt>Visibility</dt><dd>Public</dd></div><div class="fact"><dt>Language</dt><dd>TypeScript</dd></div><div class="fact"><dt>License</dt><dd>MIT</dd></div><div class="fact"><dt>Stars</dt><dd>0</dd></div><div class="fact"><dt>Open issues</dt><dd>2</dd></div><div class="fact"><dt>Last updated</dt><dd>2026-10-28</dd></div><div class="fact"><dt>Created</dt><dd>2026-10-21</dd></div><div class="fact"><dt>Package</dt><dd><code>chronos</code></dd></div><div class="fact"><dt>Version</dt><dd>1.0.0</dd></div><div class="fact"><dt>Node</dt><dd>&gt;=20.11</dd></div><div class="fact"><dt>Runtime deps</dt><dd>0</dd></div></dl></div>
+<div class="aside-card"><h2>Links</h2><p><a class="button" href="https://github.com/shivang-jindal/Chronos" rel="noopener noreferrer">Open on GitHub ↗</a></p><p><a class="button ghost" href="../index.html">← All repositories</a></p></div>
+<div class="aside-card"><h2>More in Web &amp; data workbenches</h2><ul class="plain"><li><a href="../projects/biosphere.html">BioSphere</a></li><li><a href="../projects/collectflow.html">CollectFlow</a></li><li><a href="../projects/cyberscape.html">CyberScape</a></li><li><a href="../projects/neuralcartographer.html">NeuralCartographer</a></li></ul></div></aside></div>
+</main><footer><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="32" height="32"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><span>30 repositories. Independent by design.</span><a href="https://github.com/shivang-jindal">GitHub profile ↗</a><span class="copyright">© 2026</span></footer><script src="../assets/app.js" defer></script></body>
+</html>

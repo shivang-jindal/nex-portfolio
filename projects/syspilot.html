@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#050805"><meta name="description" content="Local-first cross-platform operating system management suite — one desktop control center."><title>syspilot — NEX Open Source</title><link rel="icon" type="image/svg+xml" href="../assets/nex-logo.svg"><link rel="stylesheet" href="../assets/style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="topbar"><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="38" height="38"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><nav aria-label="Main navigation"><a href="../index.html">Projects</a><a href="../roadmap.html">Roadmap</a><a href="../SUBDOMAINS.md">Subdomains</a><a href="../index.html#feedback">Feedback</a></nav></header><main id="main">
+<section class="detail-hero">
+  <div class="wrap detail-hero-inner"><img class="detail-logo" src="../assets/nex-logo.svg" alt="NEX brand mark" width="96" height="96">
+  <div><p class="eyebrow"><a href="../index.html">PORTFOLIO</a> / NEX ecosystem</p><h1>syspilot</h1><p class="lead">Local-first cross-platform operating system management suite — one desktop control center.</p>
+  <div class="badges"><span class="badge warn">PRIVATE</span><span class="badge ">TypeScript</span><span class="badge ">MIT</span></div></div></div>
+</section>
+<div class="wrap detail-layout"><article class="doc"><h2 id="overview">Repository details</h2><p>A local-first, cross-platform operating system management suite. One desktop control center for inspecting, monitoring and managing Windows, macOS and Linux systems.</p>
+<blockquote><strong>Status: Phase 1–6 implemented. CI is green on Windows/macOS/Linux (12/12 Rust tests, frontend tests, build, Clippy).</strong> Installers are built as unsigned preview artifacts. See Test Reports and Release Status. <strong>Run it:</strong> docs/RUN_LOCALLY.md.</blockquote>
+<h2 id="design-principles">Design principles</h2>
+<ul>
+<li><strong>Local-first and private.</strong> Google sign-in is required to open the app. SysPilot does not run a cloud backend or sync system data; settings, history and the local database stay on this device. Google receives the sign-in request, and optional diagnostics remain opt-in. No subscription or paid API is required.</li>
+<li><strong>Honest data.</strong> Missing capabilities are reported as <code>unsupported</code> / <code>unavailable</code>, never fabricated.</li>
+<li><strong>Safe by default.</strong> No destructive file operation without an explicit preview and confirmation. No arbitrary command execution from the UI.</li>
+<li><strong>Least privilege.</strong> The app runs as a normal user. Elevated operations go through a central privilege broker and native OS authorization (UAC / Service Management / polkit).</li>
+<li><strong>Controlled boundary.</strong> The webview has no direct filesystem/shell/network access; all OS interaction goes through typed Rust commands.</li>
+</ul>
+<h2 id="architecture-at-a-glance">Architecture at a glance</h2>
+<pre class="code"><code class="language-">
+React 18 + TypeScript + Vite  ──(typed IPC)──▶  Tauri 2 / Rust command layer
+                                                   │
+                                    ┌──────────────┼───────────────┐
+                                    ▼              ▼               ▼
+                              WindowsAdapter  MacOsAdapter   LinuxAdapter
+                                    └──────── shared OsAdapter contract ────────┘
+                                                   │
+                                     SQLite (migrations, audit, history)
+</code></pre>
+<p>Full details: Architecture · Capability Matrix · Database Schema · Security.</p>
+<h2 id="repository-layout">Repository layout</h2>
+<pre class="code"><code class="language-">
+syspilot/
+├── src/                  React/TypeScript frontend (13 modules, design system, tests)
+├── src-tauri/            Rust backend (adapters, commands, DB, privilege broker, scanner)
+├── docs/                 Architecture, capability matrix, schema, security, test reports
+└── .github/workflows/    CI and per-OS release builds
+</code></pre>
+<h2 id="quick-start-development">Quick start (development)</h2>
+<p>Prerequisites: Node 18+, Rust 1.77+, Tauri 2 system prerequisites for your OS, and a WebView2 runtime on Windows.</p>
+<pre class="code"><code class="language-bash">
+npm install
+npm run tauri dev
+</code></pre>
+<p>Frontend-only checks (no Rust required):</p>
+<pre class="code"><code class="language-bash">
+npm test          # Vitest component / interaction / navigation tests
+npm run build     # TypeScript check + production Vite bundle
+</code></pre>
+<p>Running <code>npm run dev</code> alone opens a browser shell that cannot reach the Rust command layer; use <code>npm run tauri dev</code> for the real desktop app.</p>
+<h2 id="modules">Modules</h2>
+<p>Command Center · Processes · Startup · Services · Applications · Storage · Hardware · Network · Updates · Security · <strong>Privacy</strong> · Diagnostics · Automation · Settings.</p>
+<p>The Privacy Center explains, in plain language, what each Windows privacy setting does and exactly what happens when you turn it on or off. See Privacy Controls.</p>
+<h2 id="documentation">Documentation</h2>
+<ul>
+<li>Installation &amp; uninstallation</li>
+<li>Publishing for free (GitHub Actions + Releases)</li>
+<li>Developer guide</li>
+<li>Feature completion matrix</li>
+<li>OS capability matrix</li>
+<li>Database schema</li>
+<li>Security architecture &amp; assessment</li>
+<li>Test reports</li>
+<li>Known limitations</li>
+<li>Release notes</li>
+</ul>
+<h2 id="license">License</h2>
+<p>See LICENSE.</p></article>
+<aside class="aside"><div class="aside-card"><h2>At a glance</h2><dl class="fact-grid"><div class="fact"><dt>Repository</dt><dd><a href="https://github.com/shivang-jindal/syspilot" rel="noopener noreferrer">shivang-jindal/syspilot ↗</a></dd></div><div class="fact"><dt>Visibility</dt><dd>Private</dd></div><div class="fact"><dt>Language</dt><dd>TypeScript</dd></div><div class="fact"><dt>License</dt><dd>MIT</dd></div><div class="fact"><dt>Stars</dt><dd>0</dd></div><div class="fact"><dt>Open issues</dt><dd>0</dd></div><div class="fact"><dt>Last updated</dt><dd>2026-12-14</dd></div><div class="fact"><dt>Created</dt><dd>2026-11-22</dd></div><div class="fact"><dt>Package</dt><dd><code>syspilot</code></dd></div><div class="fact"><dt>Version</dt><dd>0.1.0</dd></div><div class="fact"><dt>Runtime deps</dt><dd>7</dd></div></dl></div>
+<div class="aside-card"><h2>Links</h2><p><a class="button" href="https://github.com/shivang-jindal/syspilot" rel="noopener noreferrer">Open on GitHub ↗</a></p><p><a class="button ghost" href="../index.html">← All repositories</a></p></div>
+<div class="aside-card"><h2>More in NEX ecosystem</h2><ul class="plain"><li><a href="../projects/nex-portfolio.html">nex-portfolio</a></li><li><a href="../projects/nexgpt.html">NexGPT</a></li><li><a href="../projects/nexhigh-kali.html">nexhigh-kali</a></li><li><a href="../projects/nexhigh-linux.html">nexhigh-linux</a></li></ul></div></aside></div>
+</main><footer><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="32" height="32"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><span>30 repositories. Independent by design.</span><a href="https://github.com/shivang-jindal">GitHub profile ↗</a><span class="copyright">© 2026</span></footer><script src="../assets/app.js" defer></script></body>
+</html>

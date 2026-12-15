@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#050805"><meta name="description" content="BWOS — a Firebase-ready approval-only community workspace with a terminal-inspired UI."><title>prxyforblocksi-4.0 — NEX Open Source</title><link rel="icon" type="image/svg+xml" href="../assets/nex-logo.svg"><link rel="stylesheet" href="../assets/style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="topbar"><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="38" height="38"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><nav aria-label="Main navigation"><a href="../index.html">Projects</a><a href="../roadmap.html">Roadmap</a><a href="../SUBDOMAINS.md">Subdomains</a><a href="../index.html#feedback">Feedback</a></nav></header><main id="main">
+<section class="detail-hero">
+  <div class="wrap detail-hero-inner"><img class="detail-logo" src="../assets/nex-logo.svg" alt="NEX brand mark" width="96" height="96">
+  <div><p class="eyebrow"><a href="../index.html">PORTFOLIO</a> / NEX ecosystem</p><h1>prxyforblocksi-4.0</h1><p class="lead">BWOS — a Firebase-ready approval-only community workspace with a terminal-inspired UI.</p>
+  <div class="badges"><span class="badge warn">PRIVATE</span><span class="badge ">HTML</span><span class="badge ">MIT</span></div></div></div>
+</section>
+<div class="wrap detail-layout"><article class="doc"><h2 id="overview">Repository details</h2><p>A Firebase-ready starting point for an approval-only community workspace with a terminal-inspired interface, chat shell, role hierarchy, and private-room navigation.</p>
+<h2 id="included-now">Included now</h2>
+<ul>
+<li>BWOS homepage based on the older site&#39;s identity and sign-in/access-denied flow</li>
+<li>Google sign-in entry point placeholder, with a local preview mode until Firebase config is supplied</li>
+<li>Approval gate for accounts that are not yet approved</li>
+<li>Owner, admin, and user role presentation</li>
+<li>Lobby chat shell and private-room entry point</li>
+<li>Owner node names preloaded:</li>
+<li><code>s.shivang.jindal@fsksurat.in</code></li>
+<li><code>shivangjindal359@gmail.com</code></li>
+<li>Responsive green-on-black interface</li>
+</ul>
+<p>The preview sign-in button accepts an email in a browser prompt. Either owner email opens the owner preview; any other email opens the pending approval screen. Messages in preview mode stay in memory and are not persisted.</p>
+<h2 id="run-locally">Run locally</h2>
+<p>This is a static site. From this folder, use any static server, for example:</p>
+<pre class="code"><code class="language-powershell">
+python -m http.server 5173
+</code></pre>
+<p>Then open <code>http://localhost:5173</code>.</p>
+<p>Opening <code>index.html</code> directly also renders the UI, but a local server is better for testing Firebase modules.</p>
+<h2 id="connect-firebase-later">Connect Firebase later</h2>
+<ol>
+<li>Create or open a Firebase project at &lt;https://console.firebase.google.com&gt;.</li>
+<li>Register a Web App in <strong>Project settings</strong> and copy the Firebase configuration object.</li>
+<li>Enable <strong>Authentication &gt; Sign-in method &gt; Google</strong>.</li>
+<li>Create a Firestore database in production mode.</li>
+<li>Replace the preview sign-in flow in <code>app.js</code> with Firebase modular web SDK imports and <code>signInWithPopup</code> or <code>signInWithRedirect</code>.</li>
+<li>Add the Firebase config from your app&#39;s script snippet. Do not commit private server credentials; the normal web config is expected to be visible in frontend code.</li>
+<li>Deploy with Firebase Hosting:</li>
+</ol>
+<pre class="code"><code class="language-powershell">
+npm install -g firebase-tools
+firebase login
+firebase init hosting firestore
+firebase deploy
+</code></pre>
+<p>When Firebase asks for the public directory, choose this folder (or move these files into a <code>public</code> directory).</p>
+<h2 id="suggested-firestore-model">Suggested Firestore model</h2>
+<p>Use server timestamps for every timestamp field.</p>
+<pre class="code"><code class="language-text">
+users/{uid}
+  email: string
+  displayName: string
+  role: &quot;owner&quot; | &quot;admin&quot; | &quot;user&quot;
+  approved: boolean
+  disabled: boolean
+  createdAt: timestamp
+
+rooms/{roomId}
+  name: string
+  visibility: &quot;public&quot; | &quot;private&quot;
+  memberUids: string[]
+  createdBy: string
+  createdAt: timestamp
+
+rooms/{roomId}/messages/{messageId}
+  uid: string
+  body: string
+  createdAt: timestamp
+</code></pre>
+<p>For private rooms, prefer a <code>members/{uid}</code> subcollection when the membership list could grow. Keep room membership and approval checks in Firestore Security Rules or trusted Cloud Functions, not only in browser JavaScript.</p>
+<h2 id="role-and-approval-rules">Role and approval rules</h2>
+<ul>
+<li>Owners: manage roles, approve or disable users, and manage all rooms.</li>
+<li>Admins: approve users and moderate rooms, including read access for supervision.</li>
+<li>Users: access the workspace only after approval and use rooms granted to them.</li>
+<li>Every new account should default to <code>approved: false</code> and <code>role: &quot;user&quot;</code>.</li>
+<li>Never let a client choose its own role. Role changes should be performed by a callable Cloud Function or protected server route.</li>
+<li>Do not ship service-account keys to the browser.</li>
+</ul>
+<p>Before production, write and test Firestore rules for these cases: signed-out users, pending users, approved users, admins, owners, private-room members, and message ownership.</p>
+<h2 id="safety-boundary">Safety boundary</h2>
+<p>This starter intentionally does not implement remote browsing commands, forced navigation, device cleanup, or browser-history deletion. Those actions are unsafe, browser-limited, and inappropriate as an access-control feature. A future admin control can instead revoke a user&#39;s BWOS session, disable their account, and record an audit event in Firestore.</p>
+<h2 id="files">Files</h2>
+<ul>
+<li><code>index.html</code> - page structure and visible states</li>
+<li><code>styles.css</code> - responsive BWOS visual system</li>
+<li><code>app.js</code> - preview auth, role display, and non-persistent chat behavior</li>
+</ul></article>
+<aside class="aside"><div class="aside-card"><h2>At a glance</h2><dl class="fact-grid"><div class="fact"><dt>Repository</dt><dd><a href="https://github.com/shivang-jindal/prxyforblocksi-4.0" rel="noopener noreferrer">shivang-jindal/prxyforblocksi-4.0 ↗</a></dd></div><div class="fact"><dt>Visibility</dt><dd>Private</dd></div><div class="fact"><dt>Language</dt><dd>HTML</dd></div><div class="fact"><dt>License</dt><dd>MIT</dd></div><div class="fact"><dt>Stars</dt><dd>0</dd></div><div class="fact"><dt>Open issues</dt><dd>0</dd></div><div class="fact"><dt>Last updated</dt><dd>2026-09-07</dd></div><div class="fact"><dt>Created</dt><dd>2026-09-07</dd></div></dl></div>
+<div class="aside-card"><h2>Links</h2><p><a class="button" href="https://github.com/shivang-jindal/prxyforblocksi-4.0" rel="noopener noreferrer">Open on GitHub ↗</a></p><p><a class="button ghost" href="../index.html">← All repositories</a></p></div>
+<div class="aside-card"><h2>More in NEX ecosystem</h2><ul class="plain"><li><a href="../projects/nex-portfolio.html">nex-portfolio</a></li><li><a href="../projects/nexgpt.html">NexGPT</a></li><li><a href="../projects/nexhigh-kali.html">nexhigh-kali</a></li><li><a href="../projects/nexhigh-linux.html">nexhigh-linux</a></li></ul></div></aside></div>
+</main><footer><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="32" height="32"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><span>30 repositories. Independent by design.</span><a href="https://github.com/shivang-jindal">GitHub profile ↗</a><span class="copyright">© 2026</span></footer><script src="../assets/app.js" defer></script></body>
+</html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#050805"><meta name="description" content="NexHigh Linux 3.0 — Nexus Kali Edition, with Nexus as the default native browser."><title>nexhigh-kali — NEX Open Source</title><link rel="icon" type="image/svg+xml" href="../assets/nex-logo.svg"><link rel="stylesheet" href="../assets/style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="topbar"><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="38" height="38"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><nav aria-label="Main navigation"><a href="../index.html">Projects</a><a href="../roadmap.html">Roadmap</a><a href="../SUBDOMAINS.md">Subdomains</a><a href="../index.html#feedback">Feedback</a></nav></header><main id="main">
+<section class="detail-hero">
+  <div class="wrap detail-hero-inner"><img class="detail-logo" src="../assets/nex-logo.svg" alt="NEX brand mark" width="96" height="96">
+  <div><p class="eyebrow"><a href="../index.html">PORTFOLIO</a> / NEX ecosystem</p><h1>nexhigh-kali</h1><p class="lead">NexHigh Linux 3.0 — Nexus Kali Edition, with Nexus as the default native browser.</p>
+  <div class="badges"><span class="badge warn">PRIVATE</span><span class="badge ">JavaScript</span><span class="badge ">license n/a</span></div></div></div>
+</section>
+<div class="wrap detail-layout"><article class="doc"><h2 id="overview">Repository details</h2><p>A Kali Linux x86_64 glibc live OS in which the <strong>native Nexus Linux browser</strong> runs at full capability, the same way Kali runs Firefox natively. Nexus is the default browser and an Arsenal launcher app; the NexHigh browser workstation stays available at <code>http://127.0.0.1:8088/index.html</code>.</p>
+<p>This is a <strong>new repository</strong>. The Alpine 2.0 <code>nexhigh-linux</code> project and its <code>nexus-native-integration</code> branch are kept untouched as earlier versions.</p>
+<h2 id="what-is-here">What is here</h2>
+<ul>
+<li><code>app/</code> — the ported NexHigh browser workstation.</li>
+<li><code>browser/nexus/linux-x64/</code> — native Nexus bundle staged by <code>npm run nexhigh:stage</code> (after build).</li>
+<li><code>scripts/</code> — workstation scripts, loopback HTTP+CGI server and Nexus bundle verifier.</li>
+<li><code>build/bootable/overlay-src/</code> — Nexus installer, CGI bridge, XFCE autostart, LightDM config, systemd unit.</li>
+<li><code>build/kali/bake-iso.sh</code> — xorriso/mksquashfs remaster from an official Kali live ISO.</li>
+<li><code>build/recipes/nexhigh-kali.json</code> — image recipe.</li>
+<li><code>docs/NEXUS-KALI-EDITION.md</code> — exact commit, commands, baked hash and verification output.</li>
+</ul>
+<h2 id="quick-status">Quick status</h2>
+<p>See <code>docs/NEXUS-KALI-EDITION.md</code> for the honest verification section. Nothing is claimed as hardware-verified unless a real boot has been performed.</p>
+<h2 id="integrity-language">Integrity language</h2>
+<p>The staged bundle manifest is <strong>integrity-only and unsigned</strong>. It detects accidental changes, not publisher forgery. The generic Nexus update feed is unsigned; this image pins a commit and does not auto-update Nexus.</p>
+<h2 id="privacy-language">Privacy language</h2>
+<p>Nexus Guard is heuristic local signatures, not antivirus-grade. Tor mode is proxy routing, not anonymity. Firebase cloud storage is user-configured and user-paid with no free limits promised. Local Classroom has no two-way Google sync. No account, cloud provider or AI model is preconfigured.</p></article>
+<aside class="aside"><div class="aside-card"><h2>At a glance</h2><dl class="fact-grid"><div class="fact"><dt>Repository</dt><dd><a href="https://github.com/shivang-jindal/nexhigh-kali" rel="noopener noreferrer">shivang-jindal/nexhigh-kali ↗</a></dd></div><div class="fact"><dt>Visibility</dt><dd>Private</dd></div><div class="fact"><dt>Language</dt><dd>JavaScript</dd></div><div class="fact"><dt>License</dt><dd>—</dd></div><div class="fact"><dt>Stars</dt><dd>0</dd></div><div class="fact"><dt>Open issues</dt><dd>0</dd></div><div class="fact"><dt>Last updated</dt><dd>2026-12-14</dd></div><div class="fact"><dt>Created</dt><dd>2026-12-14</dd></div></dl></div>
+<div class="aside-card"><h2>Links</h2><p><a class="button" href="https://github.com/shivang-jindal/nexhigh-kali" rel="noopener noreferrer">Open on GitHub ↗</a></p><p><a class="button ghost" href="../index.html">← All repositories</a></p></div>
+<div class="aside-card"><h2>More in NEX ecosystem</h2><ul class="plain"><li><a href="../projects/nex-portfolio.html">nex-portfolio</a></li><li><a href="../projects/nexgpt.html">NexGPT</a></li><li><a href="../projects/nexhigh-linux.html">nexhigh-linux</a></li><li><a href="../projects/nexus-browser.html">nexus-browser</a></li></ul></div></aside></div>
+</main><footer><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="32" height="32"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><span>30 repositories. Independent by design.</span><a href="https://github.com/shivang-jindal">GitHub profile ↗</a><span class="copyright">© 2026</span></footer><script src="../assets/app.js" defer></script></body>
+</html>

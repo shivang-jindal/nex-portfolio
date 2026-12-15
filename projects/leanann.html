@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#050805"><meta name="description" content="Vector search that fits your RAM budget — hybrid BM25 + product-quantized ANN over a disk-paged HNSW graph."><title>leanann — NEX Open Source</title><link rel="icon" type="image/svg+xml" href="../assets/nex-logo.svg"><link rel="stylesheet" href="../assets/style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="topbar"><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="38" height="38"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><nav aria-label="Main navigation"><a href="../index.html">Projects</a><a href="../roadmap.html">Roadmap</a><a href="../SUBDOMAINS.md">Subdomains</a><a href="../index.html#feedback">Feedback</a></nav></header><main id="main">
+<section class="detail-hero">
+  <div class="wrap detail-hero-inner"><img class="detail-logo" src="../assets/nex-logo.svg" alt="NEX brand mark" width="96" height="96">
+  <div><p class="eyebrow"><a href="../index.html">PORTFOLIO</a> / CLI &amp; developer tools</p><h1>leanann</h1><p class="lead">Vector search that fits your RAM budget — hybrid BM25 + product-quantized ANN over a disk-paged HNSW graph.</p>
+  <div class="badges"><span class="badge ok">PUBLIC</span><span class="badge ">JavaScript</span><span class="badge ">Apache-2.0</span></div></div></div>
+</section>
+<div class="wrap detail-layout"><article class="doc"><h2 id="overview">Repository details</h2><p><a href="https://github.com/shivang-jindal/leanann/actions/workflows/ci.yml" rel="noopener noreferrer"><img class="inline-img" src="https://github.com/shivang-jindal/leanann/actions/workflows/ci.yml/badge.svg" alt="ci" loading="lazy"></a></p>
+<blockquote><strong>The AirLLM trick, for indices.</strong> AirLLM runs a 70B model on a 4GB laptop by</blockquote>
+<blockquote>keeping only the <em>active layer</em> in RAM and paging the rest between disk and</blockquote>
+<blockquote>CPU. leanann does the same thing to a search index: a 10-million-vector index</blockquote>
+<blockquote>that never loads more than your <code>--budget-mb</code>, because the codes live on</blockquote>
+<blockquote>disk, the graph is paged, and only the search beam stays hot.</blockquote>
+<blockquote></blockquote>
+<blockquote>Hybrid <strong>BM25 + product-quantized ANN</strong> over a <strong>disk-paged HNSW graph</strong>.</blockquote>
+<blockquote>Zero dependencies. No server, no native build, no <code>npm install</code>.</blockquote>
+<p><strong>Archetype:</strong> CLI + library + GitHub Action · <strong>Buzz:</strong> 🔥🔥🔥🔥🔥 · <strong>Moat:</strong> budget-enforced correctness</p>
+<hr>
+<h2 id="install">Install</h2>
+<p>Requires Node.js &gt;= 20. Zero dependencies — nothing to install besides this package.</p>
+<pre class="code"><code class="language-bash">
+npm install -g leanann    # or: npx leanann --help (no install)
+leanann --help
+</code></pre>
+<h2 id="60-second-demo">60-second demo</h2>
+<pre class="code"><code class="language-bash">
+node src/cli.js index corpus.jsonl --out .leanann --embed hash
+</code></pre>
+<h2 id="the-problem">The problem</h2>
+<p>Every local RAG setup, semantic-dedup script, and &quot;find similar issues&quot; tool hits the same wall the moment the corpus gets real:</p>
+<div class="table-wrap"><table><thead><tr><th>Tool</th><th>What it assumes</th></tr></thead><tbody><tr><td>FAISS / hnswlib</td><td>You have the RAM (or a GPU) to hold the whole index</td></tr><tr><td>Qdrant / Weaviate / Milvus</td><td>You want to run a <em>server</em>, forever, in memory</td></tr><tr><td>Chroma / LanceDB</td><td>A few hundred thousand rows and several GB of headroom</td></tr><tr><td>pgvector</td><td>A Postgres instance with room to spare</td></tr></tbody></table></div>
+<p>So the honest workflow becomes: rent a bigger box, or shard the corpus by hand, or silently cap it at &quot;the part that fits.&quot; On a 512MB CI runner, a free-tier container, a laptop with 20 browser tabs, or a shared build machine, none of those are answers.</p>
+<p>The default assumption across the field is that <strong>RAM is the index</strong>. That assumption is now the bottleneck — not the vectors.</p>
+<h2 id="the-idea">The idea</h2>
+<p>Stop treating RAM as the index. Treat it as a <em>cache</em> for the index, the same way CPU caches treat RAM. Three ideas do all the work:</p>
+<ol>
+<li><strong>Quantize before you store.</strong> Product quantization (PQ) squeezes each vector into <code>M</code> bytes (default: 8 bytes for a 384-dim vector — a 48× reduction) by learning <code>M</code> small codebooks from <em>your</em> data. The index stops being <code>N × dims × 4</code> bytes and becomes <code>N × M</code> bytes.</li>
+</ol>
+<ol>
+<li><strong>Page the graph, don&#39;t load it.</strong> The HNSW graph — the part that makes ANN fast and the part that eats RAM — lives in a fixed-stride record file read through a <strong>hard-budgeted LRU page cache</strong>. During a beam search only the nodes actually visited touch RAM. The &quot;active layer&quot; is the beam, exactly like AirLLM&#39;s active transformer layer.</li>
+</ol>
+<ol>
+<li><strong>Enforce the budget, don&#39;t hope for it.</strong> <code>--budget-mb 128</code> is not a hint. A <code>Budget</code> + <code>PageCache</code> accounting layer <em>evicts to stay under it</em> and <strong>hard-errors</strong> if a single page cannot fit. When a budget is so small the beam thrashes, leanann says <code>degraded: true</code> and tells you the minimum budget — it never pretends a slow, evicting search was a clean one.</li>
+</ol>
+<p>Then, because a semantic index alone is a lie for most real corpora, leanann also builds a <strong>BM25 inverted index</strong> from the same pass and fuses the two with <strong>Reciprocal Rank Fusion</strong>. Short queries, rare tokens, identifiers, typos — the keyword side catches what the quantized vector side blurs, and <code>--mode</code> lets you pick either.</p>
+<h2 id="why-it-wins">Why it wins</h2>
+<ul>
+<li><strong>It runs where the others won&#39;t.</strong> Zero dependencies, no native build, no server process. <code>node src/cli.js index corpus.jsonl</code> on a stock Node ≥ 20.</li>
+<li><strong>The budget is a contract.</strong> Enforced at the allocator, measured by <code>bench</code>, reported per query. Other engines <em>aim</em> for a memory target; leanann <em>cannot exceed</em> one.</li>
+<li><strong>Honesty is the feature.</strong> <code>bench</code> measures real recall@k against an exact brute-force ground truth on your corpus — not a benchmark cherry-picked on SIFT1M. <code>degraded</code>, stale-index, and thrashing states are surfaced, never hidden.</li>
+<li><strong>Hybrid is the default, not an add-on.</strong> One pass builds both indexes; one query fuses both. No second engine, no glue code.</li>
+<li><strong>It is a primitive, not a platform.</strong> A CLI with <code>--json</code> on everything and deterministic, byte-identical output — designed to be <em>embedded</em> in other tools (this vault&#39;s own <code>ctxc ask</code> and <code>issue-radar</code> are candidates).</li>
+</ul>
+<h2 id="who-wants-it">Who wants it</h2>
+<ul>
+<li><strong>Local RAG builders</strong> who want a 1M-chunk index on a laptop without a vector DB running as a daemon.</li>
+<li><strong>Maintainers of large monorepos</strong> doing semantic dedup of issues, PRs, and comments (see <code>issue-radar</code>, <code>reviewlab</code>).</li>
+<li><strong>CI pipelines</strong> that need similarity search inside a small memory envelope — dedup test failures, cluster logs, find near-duplicate reports.</li>
+<li><strong>Anyone embedding search in a CLI or Action</strong> who cannot ship a server dependency or a native module.</li>
+<li><strong>The long tail of &quot;I just want similar-text search&quot;</strong> — researchers, journalists, hobbyists — for whom an install that <em>just runs</em> beats a config file with a memory section.</li>
+</ul>
+<h2 id="features-v0-all-shipped">Features (v0, all shipped)</h2>
+<ul>
+<li><strong><code>leanann index &lt;input&gt;</code></strong> — build from JSONL (<code>{&quot;id&quot;,&quot;text&quot;,&quot;vector&quot;?}</code>) or a directory of <code>.txt</code>/<code>.md</code> files. Streaming, budget-aware build.</li>
+<li><strong>Three vector sources:</strong></li>
+<li><code>--embed hash</code> (default) — deterministic feature-hash embedding. Instant, zero-dep, honest: good for lexical similarity and dedup.</li>
+<li><code>--embed-cmd &quot;&lt;cmd&gt;&quot;</code> — shell out to <em>any</em> embedding model (<code>ollama</code>, <code>text-embeddings-inference</code>, a Python script…). leanann ships no model and makes no model claims; you bring embeddings, it runs them cheap. <code>{input}</code>/<code>{output}</code> JSONL placeholders, timeout + output caps. Paths are quoted automatically (or keep your own quotes around placeholders) so temp paths with spaces work on Windows and POSIX shells.</li>
+<li>pass-through — a <code>vector</code> field in your JSONL is used directly.</li>
+<li><strong><code>leanann search &lt;query&gt;</code></strong> — <code>--mode hybrid|vector|bm25</code>, <code>--k</code>, <code>--ef</code>, <code>--explain</code> (per-source ranks + fusion), <code>--json</code>.</li>
+<li><strong><code>leanann bench</code></strong> — recall@k vs exact brute-force ground truth, p50/p95 latency, peak RSS, on-disk size, cache hit rate. The AirLLM benchmark table, for your corpus.</li>
+<li><strong><code>leanann stats</code></strong> — index manifest, counts, byte breakdown, cache accounting.</li>
+<li><strong>Hard memory budget</strong> — <code>--budget-mb</code> (default 128) enforced by a <code>Budget</code>/<code>PageCache</code> accounting layer with LRU eviction and honest <code>degraded</code> reporting.</li>
+<li><strong>Product quantization</strong> — seeded, deterministic k-means codebooks trained on a reservoir sample of <em>your</em> vectors; asymmetric distance (ADC) lookup tables per query.</li>
+<li><strong>HNSW graph, paged</strong> — layered small-world graph with geometric level assignment and the HNSW neighbor-selection heuristic; adjacency stored in a fixed-stride record file behind the same page cache.</li>
+<li><strong>BM25 inverted index</strong> — k1/b saturation, smoothed idf, delta+varint postings built via external run-merge so <em>build</em> respects the budget too.</li>
+<li><strong>Reciprocal Rank Fusion</strong> — parameter-free hybrid fusion (<code>--rrf-k</code>, default 60).</li>
+<li><strong><code>--embed-cmd</code> + <code>--exclude</code></strong> — glob excludes merged with <code>.leanannignore</code>.</li>
+<li><strong>Determinism gate</strong> — same input + config ⇒ byte-identical index files; asserted in the suite.</li>
+<li><strong>Staleness check</strong> — <code>leanann index --check</code> (content-hash manifest, the <code>ctxc</code> pattern) exits 1 when the corpus moved.</li>
+<li><strong>Safety</strong> — writes confined to the out dir, temp exchanges in <code>os.tmpdir()</code>, read commands (<code>search</code>/<code>stats</code>) leave the target byte-identical (fingerprint proofs in tests).</li>
+</ul>
+<h2 id="architecture">Architecture</h2>
+<pre class="code"><code class="language-">
+                       ┌─────────────────────────────────────────┐
+   corpus (JSONL/dir)  │                leanann index            │
+        │              └─────────────────────────────────────────┘
+        ▼                        │
+  ┌───────────┐   tokenize   ┌───▼──────────────┐   reservoir   ┌──────────────┐
+  │  ingest   ├─────────────►│  BM25 postings   │   sample      │ k-means      │
+  │ (streaming)│              │  (run-merge)     ├──────────────►│ codebooks    │
+  └─────┬─────┘              └──────────────────┘               └──────┬───────┘
+        │ embed (hash | --embed-cmd | passthrough)                     │
+        ▼                                                              ▼
+  ┌───────────┐      encode (M bytes/doc)                      ┌──────────────┐
+  │  vectors  ├────────────────────────────────────────────────►│ codes.bin    │
+  └───────────┘                                                  │ (fixed stride)│
+                                                                 └──────┬───────┘
+   .leanann/  (everything below respects --budget-mb)                    │ insert
+  ┌───────────────┬───────────────┬───────────────┬──────────────┐  ┌────▼──────┐
+  │ manifest.json │ terms/postings│ codes.bin     │ graph.bin    │  │ HNSW      │
+  │ (hashes,meta) │ (varint)      │ (PQ codes)    │ (adjacency)  │  │ (paged)   │
+  └───────────────┴───────┬───────┴───────────────┴──────┬───────┘  └───────────┘
+                          │                    ▲         │
+                          │   ┌────────────────┴─────────┴──────────┐
+                          │   │   Budget + PageCache (hard cap,     │
+                          │   │   LRU eviction, hit/miss/eviction   │
+                          │   │   accounting)  ◄── the AirLLM layer │
+                          │   └────────────────┬───────────────────┘
+                          ▼                    ▼
+   leanann search  ┌──────────┐   ┌──────────┐   ┌────────────┐
+   &lt;query&gt;  ──────►│  BM25    │   │ ANN beam │   │ RRF fusion │──► results
+                   │ top-N    │   │ (ef)     │   │ + --explain│
+                   └──────────┘   └──────────┘   └────────────┘
+</code></pre>
+<p>The memory story is the whole product: only <code>codes.bin</code> stride reads, graph node records, and postings ranges pass through the <strong>Budget/PageCache</strong>, which enforces <code>--budget-mb</code> by LRU eviction and hard-fails on impossible configs (page larger than budget, beam larger than budget). <code>bench</code> proves it by measuring peak RSS <em>and</em> logical cache bytes separately — never conflating &quot;under budget&quot; with &quot;low RSS.&quot;</p>
+<h2 id="growth-loop">Growth loop</h2>
+<ol>
+<li><strong><code>bench</code> output is the meme.</strong> A table with <em>your</em> corpus: recall@k, p95 latency, peak RSS, index size. Post the before/after of <code>--budget-mb 16</code> vs <code>512</code>. That table is the launch image.</li>
+<li><strong><code>--json</code> everywhere</strong> means it drops into scripts; every user&#39;s first week is a tweet about the 6-line wrapper they wrote.</li>
+<li><strong>The Action</strong> (<code>leanann</code> on a schedule) turns a repo&#39;s issues/comments into a dedup report — visible, recurring, shareable.</li>
+<li><strong>Composition.</strong> The other tools in this vault are the first users: <code>ctxc ask</code> over a real corpus, <code>issue-radar</code> similarity, <code>reviewlab</code> &quot;this PR resembles these merged ones.&quot;</li>
+</ol>
+<h2 id="competitors-wedge">Competitors &amp; wedge</h2>
+<ul>
+<li><strong>FAISS / hnswlib / DiskANN (C++).</strong> Faster, more algorithms, and they need a build toolchain, a native module, or a GPU. leanann&#39;s wedge is *&quot;it runs anywhere Node runs, and it cannot exceed your budget.&quot;*</li>
+<li><strong>Qdrant / Weaviate / Milvus.</strong> Real servers with real features. Wedge: no daemon, no config file, no ops. It&#39;s a CLI and a library.</li>
+<li><strong>sqlite-vec / LanceDB / Chroma.</strong> The honest closest neighbors — embedded and embeddable. Wedge: a <em>hard, reported</em> memory budget, hybrid BM25 as a first-class citizen, and a <code>bench</code> that measures recall against exact ground truth instead of asserting speed on a leaderboard.</li>
+<li><strong>pgvector.</strong> If you already run Postgres, it&#39;s great. leanann is for everyone who doesn&#39;t want to.</li>
+</ul>
+<p>The wedge is not &quot;faster ANN.&quot; It is <strong>search that is honest about, and capped by, its own memory</strong> — a category the incumbents treat as an implementation detail.</p>
+<h2 id="48-hour-mvp-already-built">48-hour MVP (already built)</h2>
+<p>v0 is complete and green. The 48-hour loop now is <em>launch</em>: pick a headline corpus (a public GitHub issue dump, the docs of a popular package), run <code>bench</code>, publish the table and the JSONL, ship the Action.</p>
+<h2 id="monetization-open-core">Monetization (open core)</h2>
+<ul>
+<li><strong>Free forever:</strong> the CLI, the library, the budget engine, hybrid search.</li>
+<li><strong>Lean:</strong> hosted corpora — index a public dataset, get an API + badge.</li>
+<li><strong>Lean Pro:</strong> scheduled re-index Actions, org-wide dedup, recall SLOs.</li>
+<li><strong>Support/SSO:</strong> for teams running it in CI at scale.</li>
+<li>Never: a license that makes the core non-free for individuals.</li>
+</ul>
+<h2 id="risks">Risks</h2>
+<ul>
+<li><strong>&quot;Just use FAISS&quot; from power users.</strong> Correct — for them. The wedge is the envelope (zero-dep, capped RAM, no server), not raw QPS.</li>
+<li><strong>PQ recall is not exact recall.</strong> Mitigate: <code>bench</code> <em>measures</em> recall@k on your data and <code>--explain</code> shows when the vector side contributed nothing; BM25 is always there as the honest fallback.</li>
+<li><strong>A Node ANN library can&#39;t match C++ throughput.</strong> True, and the README says so. The pitch is the budget and the install story, not a FLOPs chart.</li>
+<li><strong>Embedding model churn.</strong> <code>--embed-cmd</code> makes leanann model-agnostic by design; we ship no model and claim no quality.</li>
+</ul>
+<h2 id="build-test">Build &amp; test</h2>
+<p>Zero runtime dependencies — Node ≥ 20 only. No <code>npm install</code>, no lockfile.</p>
+<pre class="code"><code class="language-bash">
+# run from the leanann directory
+node src/cli.js --help
+node src/cli.js index corpus.jsonl --out .leanann --embed hash
+node src/cli.js search &quot;connection reset&quot; --out .leanann --k 5 --explain
+node src/cli.js bench corpus.jsonl --budget-mb 64 --k 10   # recall vs exact, RSS, disk
+node src/cli.js stats --out .leanann --json
+node --test test/                                          # 135 tests
+</code></pre>
+<p>(<code>test/index.js</code> is the Node ≥ 21 bootstrap: <code>node --test test/</code> matches the directory as a glob, so the shim imports every <code>*.test.js</code>. Inert elsewhere.)</p>
+<h2 id="v0-status">v0 status</h2>
+<p><strong>Shipped, covered by 135 passing tests:</strong></p>
+<ul>
+<li><strong>Budget engine</strong> — <code>Budget</code> + <code>PageCache</code> with LRU eviction, hard caps, hit/miss/eviction/bytes accounting, and config-time validation (page &gt; budget or beam &gt; budget ⇒ honest error with the computed minimum).</li>
+<li><strong>Store</strong> — fixed-stride record files (<code>codes.bin</code>, <code>graph.bin</code>) + offset sidecar read via page-aligned <code>readRange</code>; append-only writer; truncation and stride-mismatch detected with expected/actual sizes.</li>
+<li><strong>Product quantization</strong> — seeded deterministic k-means (k up to 256), codebooks trained on a reservoir sample, <code>Uint8</code> codes, ADC query tables, subspace-distance math verified against direct computation.</li>
+<li><strong>HNSW graph</strong> — geometric level assignment, beam search, HNSW neighbor heuristic, paged adjacency, disconnected/degraded detection.</li>
+<li><strong>BM25</strong> — smoothed idf, k1/b saturation, delta+varint postings, external run-merge so build stays under budget.</li>
+<li><strong>Hybrid</strong> — RRF fusion with <code>--explain</code>; <code>--mode hybrid|vector|bm25</code>.</li>
+<li><strong>Vectors</strong> — hash embedder, <code>--embed-cmd</code> (JSONL placeholders, timeout, caps), direct pass-through; dimension validation.</li>
+<li><strong>CLI</strong> — <code>index|search|bench|stats</code>, <code>--json</code>, <code>--budget-mb</code>, <code>--check</code>, exit codes 0/1/2/3, injectable stdout/stderr/exec/cwd/clock.</li>
+<li><strong>Honesty rails</strong> — determinism (byte-identical rebuilds), staleness (<code>--check</code>, honest even when <code>--out</code> lives <em>inside</em> the input dir), <code>degraded</code> reporting, RSS-vs-logical-budget separation, read commands fingerprinted read-only, writes confined to the out dir (path-traversal refused, separator-safe on Windows), no network anywhere in <code>src/</code>.</li>
+</ul>
+<p><strong>Deferred (v1+, documented, not silently dropped):</strong> a scalar-int8 fast path, disk-backed <em>build</em> for corpora whose postings exceed RAM without run-merge, MIPS/MAX inner-product mode, <code>leanann serve</code> (a thin HTTP façade), a GitHub Action wrapper, and per-language stemmers.</p></article>
+<aside class="aside"><div class="aside-card"><h2>At a glance</h2><dl class="fact-grid"><div class="fact"><dt>Repository</dt><dd><a href="https://github.com/shivang-jindal/leanann" rel="noopener noreferrer">shivang-jindal/leanann ↗</a></dd></div><div class="fact"><dt>Visibility</dt><dd>Public</dd></div><div class="fact"><dt>Language</dt><dd>JavaScript</dd></div><div class="fact"><dt>License</dt><dd>Apache-2.0</dd></div><div class="fact"><dt>Stars</dt><dd>0</dd></div><div class="fact"><dt>Open issues</dt><dd>0</dd></div><div class="fact"><dt>Last updated</dt><dd>2026-10-25</dd></div><div class="fact"><dt>Created</dt><dd>2026-10-25</dd></div><div class="fact"><dt>Package</dt><dd><code>leanann</code></dd></div><div class="fact"><dt>Version</dt><dd>0.1.0</dd></div><div class="fact"><dt>Commands</dt><dd><code>leanann</code></dd></div><div class="fact"><dt>Node</dt><dd>&gt;=20</dd></div><div class="fact"><dt>Runtime deps</dt><dd>0</dd></div><div class="fact"><dt>Topics</dt><dd><code>ann</code> <code>bm25</code> <code>hnsw</code> <code>hybrid-search</code> <code>memory-budget</code> <code>product-quantization</code> <code>rag</code> <code>similarity-search</code> <code>vector-search</code> <code>zero-dependency</code></dd></div></dl></div>
+<div class="aside-card"><h2>Links</h2><p><a class="button" href="https://github.com/shivang-jindal/leanann" rel="noopener noreferrer">Open on GitHub ↗</a></p><p><a class="button ghost" href="../index.html">← All repositories</a></p></div>
+<div class="aside-card"><h2>More in CLI &amp; developer tools</h2><ul class="plain"><li><a href="../projects/claude-forge.html">claude-forge</a></li><li><a href="../projects/ctxc.html">ctxc</a></li><li><a href="../projects/dep-doctor.html">dep-doctor</a></li><li><a href="../projects/dxlint.html">dxlint</a></li></ul></div></aside></div>
+</main><footer><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="32" height="32"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><span>30 repositories. Independent by design.</span><a href="https://github.com/shivang-jindal">GitHub profile ↗</a><span class="copyright">© 2026</span></footer><script src="../assets/app.js" defer></script></body>
+</html>

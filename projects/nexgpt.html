@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#050805"><meta name="description" content="Desktop workspace for a textile wholesaler — messaging, inventory, projects and an AI assistant."><title>NexGPT — NEX Open Source</title><link rel="icon" type="image/svg+xml" href="../assets/nex-logo.svg"><link rel="stylesheet" href="../assets/style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="topbar"><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="38" height="38"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><nav aria-label="Main navigation"><a href="../index.html">Projects</a><a href="../roadmap.html">Roadmap</a><a href="../SUBDOMAINS.md">Subdomains</a><a href="../index.html#feedback">Feedback</a></nav></header><main id="main">
+<section class="detail-hero">
+  <div class="wrap detail-hero-inner"><img class="detail-logo" src="../assets/nex-logo.svg" alt="NEX brand mark" width="96" height="96">
+  <div><p class="eyebrow"><a href="../index.html">PORTFOLIO</a> / NEX ecosystem</p><h1>NexGPT</h1><p class="lead">Desktop workspace for a textile wholesaler — messaging, inventory, projects and an AI assistant.</p>
+  <div class="badges"><span class="badge warn">PRIVATE</span><span class="badge ">TypeScript</span><span class="badge ">MIT</span><span class="badge ">★ 1</span></div></div></div>
+</section>
+<div class="wrap detail-layout"><article class="doc"><h2 id="overview">Repository details</h2><p>A desktop application for a textile wholesaler: WhatsApp messaging, inventory, projects, screenshot intelligence and an AI assistant — packaged as a single installable Windows app.</p>
+<p>The UI is a Vite + React SPA; a Node sidecar holds the disk-backed store, the WhatsApp bridge and any privileged integrations. In the packaged app the sidecar runs inside the Electron process, so the whole thing is one install.</p>
+<p><strong>Start here:</strong> DESKTOP.md — how to run the packaged app, where its data lives on your machine, and what is and is not deployed to Firebase.</p>
+<hr>
+<h2 id="quick-start">Quick start</h2>
+<pre class="code"><code class="language-bash">
+npm install
+npm run dev          # Vite dev server + HMR on :5174
+npm run sidecar      # backend on :3199 (serves dist/ in production mode)
+npm run desktop      # Electron shell against the dev server
+</code></pre>
+<p>Open &lt;http://127.0.0.1:3199&gt; to use the built UI without Electron.</p>
+<h2 id="build-a-distributable-app">Build a distributable app</h2>
+<pre class="code"><code class="language-bash">
+npm run dist         # NSIS installer  -&gt; release/NexGPT Setup &lt;version&gt;.exe
+npm run dist:dir     # unpacked app    -&gt; release/win-unpacked/NexGPT.exe
+</code></pre>
+<p><code>npm run dist</code> runs the icon generator, the production build and the packaging verification gate in order. The installer is <strong>unsigned</strong>, so Windows SmartScreen warns on first run — click <em>More info → Run anyway</em>, or sign it with your own certificate.</p>
+<h2 id="configuration">Configuration</h2>
+<p>Copy <code>.env.example</code> to <code>.env.local</code> and fill in what you need. Every value in <code>.env.local</code> that starts with <code>VITE_</code> is compiled into the browser bundle and is therefore <strong>public</strong>. Never put a privileged key in one.</p>
+<div class="table-wrap"><table><thead><tr><th>Variable</th><th>Scope</th><th>Purpose</th></tr></thead><tbody><tr><td><code>VITE_SUPABASE_URL</code></td><td>public</td><td>Supabase project URL</td></tr><tr><td><code>VITE_SUPABASE_PUBLISHABLE_KEY</code></td><td>public</td><td>Publishable/anon key</td></tr><tr><td><code>SUPABASE_URL</code></td><td>server only</td><td>Same URL, read by the sidecar</td></tr><tr><td><code>SUPABASE_SERVICE_ROLE_KEY</code></td><td>server only</td><td>Bypasses RLS — never prefix with <code>VITE_</code></td></tr><tr><td><code>VITE_SUPABASE_ENABLE_PROBE</code></td><td>public</td><td>Opt in to the connection probe outside dev</td></tr></tbody></table></div>
+<p>Three gates enforce this and will <strong>fail the build</strong> rather than warn:</p>
+<ul>
+<li><code>scripts/guard-env.mjs</code> — rejects secret-shaped names <em>and</em> values in <code>VITE_</code></li>
+<li><code>scripts/scan-dist-secrets.mjs</code> — scans the built bundle after every build</li>
+<li><code>scripts/verify-package.mjs</code> — walks the packaged output for env files, sessions and operator state</li>
+</ul>
+<h2 id="ai-providers">AI providers</h2>
+<p>Five providers share one client with automatic key rotation, so a depleted quota degrades to the next key instead of failing:</p>
+<div class="table-wrap"><table><thead><tr><th>Provider</th><th>Transport</th><th>Notes</th></tr></thead><tbody><tr><td>Gemini</td><td><code>generateContent</code></td><td>Free tier; paid models are rejected by an allow-list</td></tr><tr><td>ChatGPT</td><td><code>chat/completions</code></td><td>OpenAI; metered</td></tr><tr><td>Claude</td><td><code>messages</code></td><td>Anthropic; needs the direct-browser-access header</td></tr><tr><td>Space Bunny</td><td><code>chat/completions</code></td><td>OpenAI-compatible; base URL is configurable</td></tr><tr><td>Omni Route</td><td><code>chat/completions</code></td><td>OpenRouter-compatible</td></tr></tbody></table></div>
+<p>Add keys per provider under <strong>AI → AI keys</strong>, then pick the provider and model in the assistant panel. Keys are stored in this profile&#39;s local storage, are never written to a log or a URL, and never leave the machine except as an auth header.</p>
+<h2 id="architecture">Architecture</h2>
+<pre class="code"><code class="language-">
+src/            React SPA (routes, modules, design system)
+  modules/      feature areas: ai, whatsapp, inventory, radar, snapflow, ...
+  shared/       UI primitives, Supabase client, store adapters
+sidecar/        Node backend: REST API, disk store, WhatsApp bridge
+electron/       main + preload for the desktop shell
+scripts/        icon generator and the three build/security gates
+</code></pre>
+<p>The backend serves the built SPA, so the Electron window loads from <code>http://127.0.0.1:3199</code> — same-origin, no CORS, and no <code>file://</code> fetch restrictions. See <code>README-WHOLESALER.md</code> for the domain model and <code>HANDOFF.md</code> for the operational notes.</p>
+<h2 id="design-language">Design language</h2>
+<p>Monochrome, sharp rectangular geometry, achromatic. Two things follow from that and are enforced centrally rather than per call site:</p>
+<ul>
+<li><strong>No rounded corners anywhere.</strong> The whole <code>borderRadius</code> scale resolves to <code>0</code> in <code>tailwind.config.js</code>, so every rounded utility compiles to a square.</li>
+<li><strong>Severity is weight, not hue.</strong> Badges and chips differentiate by fill level and text brightness. Red is reserved for genuinely destructive actions.</li>
+</ul>
+<h2 id="security-posture">Security posture</h2>
+<ul>
+<li><code>contextIsolation</code> on, <code>nodeIntegration</code> off, renderer sandboxed</li>
+<li>preload exposes read-only metadata and nothing else</li>
+<li>navigation is blocked; external links open in the system browser</li>
+<li>packaged builds ship with devtools disabled, no context menu, no <code>&lt;webview&gt;</code>, and a Content-Security-Policy injected ahead of <code>loadURL</code></li>
+</ul>
+<p>Note honestly: the JavaScript bundle ships to the user&#39;s machine and can be read from <code>app.asar</code>. No client-side hardening changes that. What actually protects credentials is that no secret is ever bundled and that privileged keys live only in the sidecar.</p>
+<h2 id="requirements">Requirements</h2>
+<p>Node 20+ and Windows for the desktop build. The WhatsApp bridge resolves a local Chromium (Chrome, Edge or Brave) at runtime rather than bundling a second browser.</p>
+<h2 id="before-it-works">Before it works</h2>
+<p>Sign-in gates every feature. The Google provider must be enabled on the Firebase project, with <code>localhost</code> and <code>127.0.0.1</code> under <strong>Authorised domains</strong> — both are already configured for <code>nexworkgpt</code>.</p>
+<p>To confirm the provider is on without opening the console, ask Identity Toolkit to build an auth URI for it and look at the response:</p>
+<p>POST https://identitytoolkit.googleapis.com/v1/accounts:createAuthUri?key=… { &quot;providerId&quot;: &quot;google.com&quot;, &quot;continueUri&quot;: &quot;http://localhost:5174/__/auth/handler&quot; }</p>
+<p>HTTP 200 with a <code>google.com</code> <code>authUri</code> means enabled. HTTP 400 with <code>OPERATION_NOT_ALLOWED: The identity provider configuration is not found</code> means it is not.</p>
+<p>Do <strong>not</strong> use <code>getProjectConfig</code> for this — it does not return <code>signInMethods</code> or <code>oauthIdpConfigs</code> to a web API key, so a correctly configured project returns a response that looks empty.</p>
+<h2 id="manual-verification">Manual verification</h2>
+<p>Four things cannot be automated and have not been verified: the Google sign-in click-through, live Firestore sync between two sessions, WhatsApp delivery to a real phone, and installing the <code>.exe</code> on a machine with an Application Control policy.</p>
+<p><strong>docs/manual-verification.md</strong> has the exact steps and the exact observation that decides each one.</p></article>
+<aside class="aside"><div class="aside-card"><h2>At a glance</h2><dl class="fact-grid"><div class="fact"><dt>Repository</dt><dd><a href="https://github.com/shivang-jindal/NexGPT" rel="noopener noreferrer">shivang-jindal/NexGPT ↗</a></dd></div><div class="fact"><dt>Visibility</dt><dd>Private</dd></div><div class="fact"><dt>Language</dt><dd>TypeScript</dd></div><div class="fact"><dt>License</dt><dd>MIT</dd></div><div class="fact"><dt>Stars</dt><dd>1</dd></div><div class="fact"><dt>Open issues</dt><dd>0</dd></div><div class="fact"><dt>Last updated</dt><dd>2026-10-24</dd></div><div class="fact"><dt>Created</dt><dd>2026-10-06</dd></div><div class="fact"><dt>Package</dt><dd><code>nexgpt</code></dd></div><div class="fact"><dt>Version</dt><dd>0.1.0</dd></div><div class="fact"><dt>Runtime deps</dt><dd>15</dd></div></dl></div>
+<div class="aside-card"><h2>Links</h2><p><a class="button" href="https://github.com/shivang-jindal/NexGPT" rel="noopener noreferrer">Open on GitHub ↗</a></p><p><a class="button ghost" href="../index.html">← All repositories</a></p></div>
+<div class="aside-card"><h2>More in NEX ecosystem</h2><ul class="plain"><li><a href="../projects/nex-portfolio.html">nex-portfolio</a></li><li><a href="../projects/nexhigh-kali.html">nexhigh-kali</a></li><li><a href="../projects/nexhigh-linux.html">nexhigh-linux</a></li><li><a href="../projects/nexus-browser.html">nexus-browser</a></li></ul></div></aside></div>
+</main><footer><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="32" height="32"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><span>30 repositories. Independent by design.</span><a href="https://github.com/shivang-jindal">GitHub profile ↗</a><span class="copyright">© 2026</span></footer><script src="../assets/app.js" defer></script></body>
+</html>

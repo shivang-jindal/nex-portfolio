@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#050805"><meta name="description" content="The upgrade bot that finishes the job — triage and research for dependency upgrades."><title>dep-doctor — NEX Open Source</title><link rel="icon" type="image/svg+xml" href="../assets/nex-logo.svg"><link rel="stylesheet" href="../assets/style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="topbar"><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="38" height="38"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><nav aria-label="Main navigation"><a href="../index.html">Projects</a><a href="../roadmap.html">Roadmap</a><a href="../SUBDOMAINS.md">Subdomains</a><a href="../index.html#feedback">Feedback</a></nav></header><main id="main">
+<section class="detail-hero">
+  <div class="wrap detail-hero-inner"><img class="detail-logo" src="../assets/nex-logo.svg" alt="NEX brand mark" width="96" height="96">
+  <div><p class="eyebrow"><a href="../index.html">PORTFOLIO</a> / CLI &amp; developer tools</p><h1>dep-doctor</h1><p class="lead">The upgrade bot that finishes the job — triage and research for dependency upgrades.</p>
+  <div class="badges"><span class="badge ok">PUBLIC</span><span class="badge ">JavaScript</span><span class="badge ">Apache-2.0</span></div></div></div>
+</section>
+<div class="wrap detail-layout"><article class="doc"><h2 id="overview">Repository details</h2><p><a href="https://github.com/shivang-jindal/dep-doctor/actions/workflows/ci.yml" rel="noopener noreferrer"><img class="inline-img" src="https://github.com/shivang-jindal/dep-doctor/actions/workflows/ci.yml/badge.svg" alt="ci" loading="lazy"></a></p>
+<blockquote>**Dependabot and Renovate <em>open</em> PRs. dep-doctor <em>lands</em> them.**</blockquote>
+<blockquote>It runs your CI, reads the migration guides, writes the actual migration patch,</blockquote>
+<blockquote>and only opens a PR once your test suite is green.</blockquote>
+<p><strong>Archetype:</strong> GitHub Action + self-hostable daemon · <strong>Buzz:</strong> 🔥🔥🔥 · <strong>Moat:</strong> migration data + CI feedback loop</p>
+<hr>
+<h2 id="install">Install</h2>
+<p>Requires Node.js &gt;= 20. Zero dependencies — nothing to install besides this package.</p>
+<pre class="code"><code class="language-bash">
+npm install -g dep-doctor    # or: npx dep-doctor --help (no install)
+dep-doctor --help
+</code></pre>
+<h2 id="60-second-demo">60-second demo</h2>
+<pre class="code"><code class="language-bash">
+node src/cli.js run --outdated dep-doctor.outdated.json --test-cmd &quot;node --test test/&quot;
+</code></pre>
+<h2 id="the-problem">The problem</h2>
+<p>Every team knows this scene:</p>
+<ul>
+<li><strong>Monday:</strong> Renovate opens 31 PRs.</li>
+<li><strong>Tuesday:</strong> 24 of them fail CI for real reasons — a renamed option, a dropped Node version, a changed default, a removed deep import.</li>
+<li><strong>Wednesday:</strong> a human spends half a day reading changelogs and guessing.</li>
+<li><strong>Thursday:</strong> 19 PRs are silently closed with &quot;we&#39;ll do the big bump later.&quot;</li>
+<li><strong>Forever:</strong> &quot;later&quot; never comes, and the project runs 14 months of CVEs behind because <em>upgrading has negative expected value.</em></li>
+</ul>
+<p>The bots optimize for <em>opening</em> PRs. The cost lives in <em>finishing</em> them. Security pressure makes this worse — you must upgrade, but the work is unbounded.</p>
+<p>Meanwhile the fix is embarrassingly mechanical for a machine that can read changelogs, run tests, and see stack traces.</p>
+<h2 id="the-idea">The idea</h2>
+<pre class="code"><code class="language-bash">
+$ dep-doctor run --ecosystem npm
+  ├─ baseline      CI green on main at 4b21ac9            ✅
+  ├─ plan          31 outdated · 24 will break · grouped into 9 PRs
+  ├─ attempt 1     zod 3.22 → 4.1
+  │    CI          ❌  2 failures
+  │                  ZodError: &quot;strict&quot; is not a valid SchemaType option
+  │    research    changelog v4.0 #breaking → `strict` renamed to `passthrough`
+  │                  occurrences: src/api/schemas.ts:14, src/cli/parse.ts:88
+  │    patch       ast-grep: rename option + update type import            ✅
+  │    CI          ❌  1 failure (snapshot mismatch)
+  │    patch       regenerate 3 snapshots via repo script                  ✅
+  │    CI          ✅  214 tests · 6m12s
+  ├─ open PR       #4821  &quot;chore(deps): zod 3.22 → 4.1 (migration included)&quot;
+  │                body: what changed, why the patch, how to verify, rollback
+  └─ summary       9 PRs opened · 5 already green · 4 needed migrations
+                   22 skipped with reasons (needs human: webpack 4 → 5)
+</code></pre>
+<p>Key properties:</p>
+<ul>
+<li><strong>Test-gated.</strong> A PR is only opened when <em>your</em> suite passes. No more red-to-green ritual.</li>
+<li><strong>Migration-aware.</strong> It reads release notes, migration guides, and your codebase, then proposes a real patch — AST transforms first, model-assisted patching second, human escalation last.</li>
+<li><strong>Honest about the hard ones.</strong> Some upgrades are genuinely unbounded. It labels those <code>needs-human</code> with a research brief instead of spamming you.</li>
+</ul>
+<h2 id="why-it-wins">Why it wins</h2>
+<ul>
+<li><strong>It flips the economics of the update bot.</strong> Today, updating = unpaid labor. With dep-doctor, updating = reviewing a green PR with an explanation attached. That single change unlocks years of accumulated upgrade debt.</li>
+<li><strong>The migration corpus is a compounding moat.</strong> Every successful migration → (library version A→B, error signature, patch) tuple improves suggestion quality for everyone. Nobody else is collecting that labeled data <em>with a CI-verified outcome</em>.</li>
+<li><strong>It sits on top of the tools people already use.</strong> Configure as a Renovate replacement <em>or</em> as a second stage that picks up where Renovate fails. Zero migration cost for adopters.</li>
+<li><strong>Security urgency is a permanent tailwind.</strong> Every CVE advisory is a reason to install this, and the reason never stops arriving.</li>
+</ul>
+<h2 id="who-wants-it">Who wants it</h2>
+<div class="table-wrap"><table><thead><tr><th>Who</th><th>Job to be done</th></tr></thead><tbody><tr><td>Solo maintainers</td><td>&quot;I have 200 stars and no time; keep me current&quot;</td></tr><tr><td>Small teams</td><td>&quot;Security wants upgrades but nobody owns them&quot;</td></tr><tr><td>Platform/infra teams</td><td>&quot;300 repos, identical upgrade debt&quot;</td></tr><tr><td>Foundations</td><td>&quot;Keep our ecosystem&#39;s supply chain from rotting&quot;</td></tr></tbody></table></div>
+<h2 id="features">Features</h2>
+<p><strong>v0 (weekend):</strong> npm ecosystem only. Baseline CI check → <code>npm outdated</code> → apply bump → run test command → on failure, print the failing test + the changelog diff for the package. No patching yet. Already useful as a triage tool.</p>
+<p><strong>v1:</strong></p>
+<ul>
+<li>AST patch strategies for the top 10 npm breaking changes (renamed options, moved exports, changed defaults) via <code>ast-grep</code>/<code>jscodeshift</code></li>
+<li>PR body generator: migration summary, patch explanation, verification steps, rollback plan</li>
+<li>grouping + <code>needs-human</code> labelling + cost budget per attempt</li>
+<li>GitHub Action + self-hosted runner mode</li>
+<li>pnpm / yarn workspaces support</li>
+</ul>
+<p><strong>v2:</strong></p>
+<ul>
+<li>Python (pip/uv/poetry) and Go ecosystems</li>
+<li>model-assisted patching behind an explicit flag (runs in your infra, never trains on your code)</li>
+<li><code>ctxc</code> integration: locate every usage of a changed API instantly</li>
+<li>cross-repo fleet mode for orgs (&quot;all 300 repos, one dashboard&quot;)</li>
+<li>provenance: signed commits, SBOM diff attached to every PR</li>
+<li>Renovate handoff mode: consumes Renovate&#39;s plan, adds the finishing layer</li>
+</ul>
+<h2 id="architecture">Architecture</h2>
+<pre class="code"><code class="language-">
+┌─────────────────────────── control plane ───────────────────────────┐
+│ scheduler · repo config (.dep-doctor.yml) · budget/cost accounting   │
+└──────────────┬───────────────────────────────────────────────────────┘
+               ▼
+┌─────────────────────────── job pipeline ────────────────────────────┐
+│ 1 baseline      verify main is green (never fix on red)              │
+│ 2 plan          outdated set → groupings → urgency (CVE-aware)       │
+│ 3 provision     ephemeral CI mirror (container, lockfile-hash cache) │
+│ 4 apply bump    package manager, exact version pin                   │
+│ 5 test          full suite · parse failures into structured signals  │
+│ 6 research      changelog · migration guide · repo usage sites      │
+│ 7 patch         strategy chain: codemod → AST rewrite → model patch  │
+│ 8 retest        → loop to 5 while budget remains                     │
+│ 9 open          green PR only · signed · explained · rollback noted  │
+│ 10 record       (lib A→B, error sig, patch) → migration corpus       │
+└──────────────────────────────────────────────────────────────────────┘
+</code></pre>
+<p>Failure signals are <strong>structured</strong>, not scraped from logs: exit codes, test names, stack frames, type errors, and lint diagnostics are normalized into a <code>Failure</code> object the research step can query.</p>
+<p>The <strong>strategy chain</strong> is deliberately ordered cheapest-first:</p>
+<ol>
+<li>pure rename / import move (deterministic, from a versioned strategy library)</li>
+<li>codemod from the library&#39;s own published migration script (many upstreams ship one — it&#39;s the highest-quality signal available)</li>
+<li>pattern-based AST rewrite with tests as the oracle</li>
+<li>model-assisted patch (opt-in; produces a <em>diff proposal</em>, always re-tested)</li>
+<li><code>needs-human</code> with a written research brief</li>
+</ol>
+<p>Nothing skips the oracle. <strong>A patch that doesn&#39;t turn CI green is not a patch.</strong></p>
+<h2 id="growth-loop">Growth loop</h2>
+<ol>
+<li><strong>Green PRs are the marketing.</strong> A maintainer merges a migration-included upgrade PR and tells someone. Every PR body ends with a one-line attribution footer (removable).</li>
+<li><strong>Renovate/Dependabot users are pre-qualified.</strong> Install alongside, keep their config, take over only the failures. Lowest-friction wedge imaginable.</li>
+<li><strong>CVE advisory events.</strong> Publish &quot;the npm ecosystem&#39;s most-in-debt packages&quot; quarterly; each advisory wave sends people searching for exactly this.</li>
+<li><strong>Migration corpus becomes a public API.</strong> <code>GET /migration/:pkg/:from/:to</code> — free for open source, the corpus is your moat and your content.</li>
+</ol>
+<h2 id="competitors-wedge">Competitors &amp; wedge</h2>
+<div class="table-wrap"><table><thead><tr><th>Existing</th><th>Gap you exploit</th></tr></thead><tbody><tr><td>Renovate / Dependabot</td><td>Open PRs, never finish them; no test gate, no migration</td></tr><tr><td>Snyk / Socket / bulk-update bots</td><td>Security-first, still leave the human the work</td></tr><tr><td>Greenkeeper (RIP)</td><td>Died doing exactly this, but pre-agent, pre-cheap-CI</td></tr><tr><td>&quot;AI upgrade&quot; startups</td><td>Closed, SaaS-only, can&#39;t run in your infra</td></tr></tbody></table></div>
+<p><strong>Wedge:</strong> <em>green PR or no PR</em>, self-hostable, honest <code>needs-human</code> escape hatch.</p>
+<h2 id="48-hour-mvp">48-hour MVP</h2>
+<ol>
+<li><strong>Day 1 AM:</strong> Action that runs on schedule: <code>npm outdated</code> → for each package, apply bump in a scratch branch → run the configured test command → collect results.</li>
+<li><strong>Day 1 PM:</strong> triage report: which bumps are already green (open PR immediately — instant value), which fail, with the structured failure.</li>
+<li><strong>Day 2 AM:</strong> research step: pull the changelog + GitHub releases for the package version range, extract <code>BREAKING</code> sections, grep your codebase for the symbols mentioned.</li>
+<li><strong>Day 2 PM:</strong> run against 5 real repos with heavy dependency debt, screenshot the outcomes, publish the results honestly (including what it couldn&#39;t fix).</li>
+</ol>
+<h2 id="monetization-open-core">Monetization (open core)</h2>
+<ul>
+<li>Free: self-hosted Action/daemon, npm ecosystem, all strategies, forever.</li>
+<li><strong>Team:</strong> hosted scheduler, dashboard across repos, fleet mode, private migration-corpus cache, cost analytics.</li>
+<li><strong>Enterprise:</strong> air-gapped corpus mirror, custom strategy packs, policy engine (&quot;never auto-upgrade majors of X&quot;), audit trail, SSO, support SLA.</li>
+</ul>
+<h2 id="risks">Risks</h2>
+<ul>
+<li><strong>Executing untrusted code in CI.</strong> Mitigate: ephemeral containers, no secrets on fork-style runs, network egress rules, resource limits.</li>
+<li><strong>Bad patches erode trust faster than no patches.</strong> Mitigate: green-gate is absolute; every patch is explained; <code>needs-human</code> is the default answer, not a failure.</li>
+<li><strong>Model-assisted patching cost.</strong> Mitigate: strategy chain tries deterministic methods first; per-repo budget; model mode is opt-in.</li>
+<li><strong>Upstream churn in strategy maintenance.</strong> Mitigate: strategies are data (versioned YAML/TS modules), community-contributable, with the corpus feeding them automatically.</li>
+</ul>
+<h2 id="build-test">Build &amp; test</h2>
+<p>Zero runtime dependencies - Node &gt;= 20 only. No <code>npm install</code>, no lockfile.</p>
+<pre class="code"><code class="language-bash">
+# run from the dep-doctor directory
+node src/cli.js --help
+node src/cli.js run --outdated dep-doctor.outdated.json --test-cmd &quot;node --test test/&quot;   # offline triage + research
+node src/cli.js explain --root . --dep &lt;name&gt; --from &lt;v1&gt; --to &lt;v2&gt;                      # one upgrade&#39;s digest
+node src/cli.js report report.json --format md                                           # re-render a saved report
+node --test test/                                                                        # 45 tests
+</code></pre>
+<h2 id="v0-status">v0 status</h2>
+<p>v0 is the <strong>triage-and-research engine</strong> - it decides what an upgrade costs and why, before anyone (human or bot) touches code. The patch-generation half is the documented v1 story, not a silent gap.</p>
+<p><strong>Shipped, covered by 45 passing tests:</strong></p>
+<ul>
+<li><strong>Run pipeline</strong>: plan (offline <code>npm outdated --json</code> snapshot by default; <code>--registry</code> opt-in) -&gt; baseline (resolve and record the test oracle) -&gt; attempts (budgeted per dep: <code>--attempts</code>, <code>--minutes</code>) -&gt; research -&gt; report</li>
+<li><strong><code>plan</code> command</strong>: the planning phase on its own - parse an <code>--outdated</code> snapshot, classify each dep (semver class, attempts budget, needs-human), apply include/exclude/majors rules; human table by default, <code>--json</code> for <code>{deps, counts}</code></li>
+<li><strong>Attempt runner</strong>: temp-copy apply by default - the target root is never written to; every internal write goes to a temp dir and is reported through <code>onWrite</code> for auditing; <code>--live</code> switches to a git worktree</li>
+<li><strong>ResearchDigest</strong>: changelog-range extraction between the exact versions plus usage-site grep, so every report line cites what it saw</li>
+<li><strong>Classification</strong>: major/minor/patch/prerelease with an honest <code>needs-human</code> default; <code>--include</code>/<code>--exclude</code> rules; JSON config (<code>dep-doctor.config.json</code>)</li>
+<li><strong>Reports</strong>: terminal, <code>--json</code>, <code>--format md</code>; <code>report</code> re-renders a saved file and exits with its recorded exit code</li>
+<li><strong>Tests</strong>: semver math, outdated-snapshot parsing, classification rules, digest scanning, budget enforcement with honest partial results, safety rails, report formats, exit codes</li>
+</ul>
+<p><strong>Deferred (v1+, documented, not silently dropped):</strong> the patch/strategy chain itself (the &quot;finishes the job&quot; half), model-assisted edits, PR creation, grouped-major detection, and live-registry hardening.</p></article>
+<aside class="aside"><div class="aside-card"><h2>At a glance</h2><dl class="fact-grid"><div class="fact"><dt>Repository</dt><dd><a href="https://github.com/shivang-jindal/dep-doctor" rel="noopener noreferrer">shivang-jindal/dep-doctor ↗</a></dd></div><div class="fact"><dt>Visibility</dt><dd>Public</dd></div><div class="fact"><dt>Language</dt><dd>JavaScript</dd></div><div class="fact"><dt>License</dt><dd>Apache-2.0</dd></div><div class="fact"><dt>Stars</dt><dd>0</dd></div><div class="fact"><dt>Open issues</dt><dd>0</dd></div><div class="fact"><dt>Last updated</dt><dd>2026-10-25</dd></div><div class="fact"><dt>Created</dt><dd>2026-10-25</dd></div><div class="fact"><dt>Package</dt><dd><code>dep-doctor</code></dd></div><div class="fact"><dt>Version</dt><dd>0.1.0</dd></div><div class="fact"><dt>Commands</dt><dd><code>dep-doctor</code></dd></div><div class="fact"><dt>Node</dt><dd>&gt;=20</dd></div><div class="fact"><dt>Runtime deps</dt><dd>0</dd></div><div class="fact"><dt>Topics</dt><dd><code>audit</code> <code>changelog</code> <code>dependencies</code> <code>maintenance</code> <code>npm</code> <code>security</code> <code>upgrade</code></dd></div></dl></div>
+<div class="aside-card"><h2>Links</h2><p><a class="button" href="https://github.com/shivang-jindal/dep-doctor" rel="noopener noreferrer">Open on GitHub ↗</a></p><p><a class="button ghost" href="../index.html">← All repositories</a></p></div>
+<div class="aside-card"><h2>More in CLI &amp; developer tools</h2><ul class="plain"><li><a href="../projects/claude-forge.html">claude-forge</a></li><li><a href="../projects/ctxc.html">ctxc</a></li><li><a href="../projects/dxlint.html">dxlint</a></li><li><a href="../projects/firstday.html">firstday</a></li></ul></div></aside></div>
+</main><footer><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="32" height="32"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><span>30 repositories. Independent by design.</span><a href="https://github.com/shivang-jindal">GitHub profile ↗</a><span class="copyright">© 2026</span></footer><script src="../assets/app.js" defer></script></body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#050805"><meta name="description" content="Monitored one-way data synchronization and repair with dry-run, checkpoints and conflict policies."><title>SyncFix — NEX Open Source</title><link rel="icon" type="image/svg+xml" href="../assets/nex-logo.svg"><link rel="stylesheet" href="../assets/style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="topbar"><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="38" height="38"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><nav aria-label="Main navigation"><a href="../index.html">Projects</a><a href="../roadmap.html">Roadmap</a><a href="../SUBDOMAINS.md">Subdomains</a><a href="../index.html#feedback">Feedback</a></nav></header><main id="main">
+<section class="detail-hero">
+  <div class="wrap detail-hero-inner"><img class="detail-logo" src="../assets/nex-logo.svg" alt="NEX brand mark" width="96" height="96">
+  <div><p class="eyebrow"><a href="../index.html">PORTFOLIO</a> / Web &amp; data workbenches</p><h1>SyncFix</h1><p class="lead">Monitored one-way data synchronization and repair with dry-run, checkpoints and conflict policies.</p>
+  <div class="badges"><span class="badge ok">PUBLIC</span><span class="badge ">TypeScript</span><span class="badge ">MIT</span><span class="badge ">★ 1</span></div></div></div>
+</section>
+<div class="wrap detail-layout"><article class="doc"><h2 id="overview">Repository details</h2><blockquote><strong>Monitored Data Synchronization &amp; Repair for Small Teams</strong></blockquote>
+<p><a href="https://github.com/shivang-jindal/SyncFix/actions/workflows/ci.yml" rel="noopener noreferrer"><img class="inline-img" src="https://github.com/shivang-jindal/SyncFix/actions/workflows/ci.yml/badge.svg" alt="CI" loading="lazy"></a> <img class="inline-img" src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" loading="lazy"> <a href="https://www.typescriptlang.org/" rel="noopener noreferrer"><img class="inline-img" src="https://img.shields.io/badge/TypeScript-5.7-blue" alt="TypeScript" loading="lazy"></a> <a href="https://react.dev/" rel="noopener noreferrer"><img class="inline-img" src="https://img.shields.io/badge/React-18-61dafb" alt="React" loading="lazy"></a> <a href="https://expressjs.com/" rel="noopener noreferrer"><img class="inline-img" src="https://img.shields.io/badge/Express-4-lightgrey" alt="Express" loading="lazy"></a> <a href="https://orm.drizzle.team/" rel="noopener noreferrer"><img class="inline-img" src="https://img.shields.io/badge/Drizzle-ORM-brightgreen" alt="Drizzle ORM" loading="lazy"></a></p>
+<hr>
+<h2 id="features">Features</h2>
+<ul>
+<li><strong>One-Way Sync</strong>: Source → Destination with field mapping</li>
+<li><strong>Transforms</strong>: 17 transform types (trim, concat, hash, template, etc.)</li>
+<li><strong>Dry-Run Preview</strong>: See changes before committing</li>
+<li><strong>Idempotent Writes</strong>: Per-record keys, safe retries</li>
+<li><strong>Conflict Policies</strong>: Source wins / destination wins / latest / manual</li>
+<li><strong>Checkpoint Resume</strong>: Crash-safe, resumable runs</li>
+<li><strong>Per-Record Repair</strong>: Retry / replay / skip / resolve</li>
+<li><strong>Schema Drift Detection</strong>: Unknown fields surfaced as issues</li>
+<li><strong>35 Tests</strong>: Connection, sync job, run engine, repair (all passing)</li>
+</ul>
+<hr>
+<h2 id="quick-start">Quick Start</h2>
+<pre class="code"><code class="language-bash">
+git clone https://github.com/shivang-jindal/SyncFix.git
+cd SyncFix
+npm install
+npm run dev
+</code></pre>
+<p>Configure <code>.env</code> (copy <code>.env.example</code>):</p>
+<pre class="code"><code class="language-env">
+PGLITE_DATA_DIR=&quot;.data/pgdata&quot;      # or set DATABASE_URL for PostgreSQL
+ENCRYPTION_KEY=&quot;64-char-hex-key&quot;    # required before credentials can be stored
+EMAIL_PROVIDER=&quot;disabled&quot;           # disabled | log | smtp
+FIREBASE_PROJECT_ID=&quot;your-project&quot;  # enables Google sign-in (see below)
+</code></pre>
+<h3 id="local-demo-optional">Local demo (optional)</h3>
+<p><code>npm run db:seed</code> creates a demo workspace, one source and one destination connection, and a paused sync job. To watch a real sync locally, run the fixture source and allow loopback in development:</p>
+<pre class="code"><code class="language-bash">
+# terminal 1: API + worker + web
+npm run dev
+
+# terminal 2: the fixture source/destination on http://127.0.0.1:8080
+npm run demo:source
+
+# .env - development only; the loader refuses to start with it in production
+SSRF_ALLOW_HOSTS=127.0.0.1
+</code></pre>
+<p>After seeding a development database, the smoke script and tests use <code>demo@syncfix.test</code> / <code>syncfix-demo-1234</code>; the web app itself signs in with Google only. Open <strong>Sync jobs</strong>, enable the seeded job, then choose <strong>Run now</strong>. The fixture also exposes <code>/flaky</code> (always 503) and <code>/slow</code> (never answers) so failure handling can be exercised on purpose.</p>
+<hr>
+<h2 id="architecture">Architecture</h2>
+<pre class="code"><code class="language-">
+SyncFix/
+├── client/          # React 18 + Vite 6 + Tailwind v4
+├── server/          # Express 4 + Drizzle ORM + PGlite
+├── shared/          # Shared types, Zod schemas, transforms
+└── scripts/         # Dev, migration, verification
+</code></pre>
+<p><strong>Stack</strong>: React 18 · Vite 6 · TypeScript · Tailwind v4 · React Router · TanStack Query <strong>Backend</strong>: Express 4 · Zod · Drizzle ORM · PGlite (embedded PostgreSQL) <strong>Auth</strong>: Google sign-in · server-verified Firebase ID tokens · HTTP-only session cookies <strong>Transforms</strong>: 17 types (trim, concat, hash, template, JSON parse/stringify, etc.) <strong>Jobs</strong>: DB-backed queue (<code>FOR UPDATE SKIP LOCKED</code>) · separate worker</p>
+<hr>
+<h2 id="configuration">Configuration</h2>
+<p>All settings via environment variables (see <code>.env.example</code>):</p>
+<div class="table-wrap"><table><thead><tr><th>Variable</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td><code>DATABASE_URL</code></td><td>No</td><td>PostgreSQL URL (omit for PGlite)</td></tr><tr><td><code>ENCRYPTION_KEY</code></td><td>Yes</td><td>64-char hex (32 bytes)</td></tr><tr><td><code>SESSION_COOKIE_NAME</code></td><td>No</td><td>Session cookie name (default <code>syncfix_session</code>)</td></tr><tr><td><code>EMAIL_PROVIDER</code></td><td>No</td><td><code>smtp</code> \</td><td><code>disabled</code> \</td><td><code>log</code></td></tr><tr><td><code>FIREBASE_PROJECT_ID</code></td><td>For Google sign-in</td><td>Firebase project id used to verify Google ID tokens</td></tr><tr><td><code>VITE_FIREBASE_*</code></td><td>For Google sign-in</td><td>Public Firebase web config read by the browser</td></tr><tr><td><code>OUTBOUND_ALLOWED_PORTS</code></td><td>No</td><td>Ports connectors may reach (default <code>80,443,8080,8443</code>)</td></tr><tr><td><code>SSRF_ALLOW_HOSTS</code></td><td>No</td><td>Development only; loopback hosts for the local fixture</td></tr></tbody></table></div>
+<h3 id="google-sign-in">Google sign-in</h3>
+<p>Google sign-in uses Firebase Authentication in the browser and verifies the resulting ID token on the server against Google&#39;s published keys. No service account or client secret is stored.</p>
+<ol>
+<li>In the Firebase console, create a project and enable <strong>Authentication -&gt; Sign-in method -&gt; Google</strong>.</li>
+<li>Add a web app, then put its public configuration in the repository <code>.env</code> (one root file, read by both the client and the server):</li>
+</ol>
+<pre class="code"><code class="language-bash">
+   VITE_FIREBASE_API_KEY=...
+   VITE_FIREBASE_AUTH_DOMAIN=your-project.firebaseapp.com
+   VITE_FIREBASE_PROJECT_ID=your-project
+   VITE_FIREBASE_APP_ID=...
+   FIREBASE_PROJECT_ID=your-project
+</code></pre>
+<ol>
+<li>Add <code>http://localhost:5173</code> and your production origin to <strong>Authentication -&gt; Settings -&gt; Authorized domains</strong>.</li>
+</ol>
+<p>Vite reads these values at build time: restart the dev server or rebuild the client after changing them.</p>
+<p><strong>Google is the only sign-in method in the web app.</strong> There is no registration form, password form, &quot;forgot password&quot; page or reset link. An account is created the first time someone signs in with Google and is matched by the verified email address, so signing in again always reaches the same account.</p>
+<p>With no Firebase values the button is disabled with a clear note and the API refuses Google sign-in. The app does not pretend to offer another way in.</p>
+<p>The password endpoints (<code>/auth/register</code>, <code>/auth/login</code>, <code>/auth/password/*</code>) are kept for local seeding, the smoke script and the automated tests. The server returns <code>404 NOT_FOUND</code> for them when <code>NODE_ENV=production</code>, so a deployed instance has exactly one way in. Seed and run the demo against a development server (<code>npm run db:seed &amp;&amp; npm run dev</code>).</p>
+<hr>
+<h2 id="scripts">Scripts</h2>
+<div class="table-wrap"><table><thead><tr><th>Command</th><th>Description</th></tr></thead><tbody><tr><td><code>npm run dev</code></td><td>Start dev servers (client + server)</td></tr><tr><td><code>npm run build</code></td><td>Production build</td></tr><tr><td><code>npm run verify</code></td><td>Typecheck + Lint + Test + Build</td></tr><tr><td><code>npm test</code></td><td>Unit/integration tests (35 passing, 2 skipped)</td></tr><tr><td><code>npm run db:generate</code></td><td>Generate Drizzle migrations</td></tr><tr><td><code>npm run db:migrate</code></td><td>Run migrations</td></tr><tr><td><code>npm run smoke</code></td><td>Smoke test against running instance</td></tr></tbody></table></div>
+<hr>
+<h2 id="deployment">Deployment</h2>
+<pre class="code"><code class="language-bash">
+npm run build
+# Deploy server/ + client/dist/ to your platform
+</code></pre>
+<p>Requires: Node 20+, PostgreSQL (or PGlite for embedded).</p>
+<hr>
+<h2 id="license">License</h2>
+<p>MIT License - see LICENSE</p>
+<hr>
+<h2 id="contributing">Contributing</h2>
+<p>See CONTRIBUTING.md • CODE_OF_CONDUCT.md • SECURITY.md</p></article>
+<aside class="aside"><div class="aside-card"><h2>At a glance</h2><dl class="fact-grid"><div class="fact"><dt>Repository</dt><dd><a href="https://github.com/shivang-jindal/SyncFix" rel="noopener noreferrer">shivang-jindal/SyncFix ↗</a></dd></div><div class="fact"><dt>Visibility</dt><dd>Public</dd></div><div class="fact"><dt>Language</dt><dd>TypeScript</dd></div><div class="fact"><dt>License</dt><dd>MIT</dd></div><div class="fact"><dt>Stars</dt><dd>1</dd></div><div class="fact"><dt>Open issues</dt><dd>2</dd></div><div class="fact"><dt>Last updated</dt><dd>2026-10-27</dd></div><div class="fact"><dt>Created</dt><dd>2026-10-20</dd></div><div class="fact"><dt>Package</dt><dd><code>syncfix</code></dd></div><div class="fact"><dt>Version</dt><dd>1.0.0</dd></div><div class="fact"><dt>Node</dt><dd>&gt;=20.11</dd></div><div class="fact"><dt>Runtime deps</dt><dd>0</dd></div></dl></div>
+<div class="aside-card"><h2>Links</h2><p><a class="button" href="https://github.com/shivang-jindal/SyncFix" rel="noopener noreferrer">Open on GitHub ↗</a></p><p><a class="button ghost" href="../index.html">← All repositories</a></p></div>
+<div class="aside-card"><h2>More in Web &amp; data workbenches</h2><ul class="plain"><li><a href="../projects/biosphere.html">BioSphere</a></li><li><a href="../projects/chronos.html">Chronos</a></li><li><a href="../projects/collectflow.html">CollectFlow</a></li><li><a href="../projects/cyberscape.html">CyberScape</a></li></ul></div></aside></div>
+</main><footer><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="32" height="32"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><span>30 repositories. Independent by design.</span><a href="https://github.com/shivang-jindal">GitHub profile ↗</a><span class="copyright">© 2026</span></footer><script src="../assets/app.js" defer></script></body>
+</html>

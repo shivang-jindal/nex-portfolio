@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#050805"><meta name="description" content="Find the GitHub issue you’ll actually merge, ranked by merge probability."><title>issue-radar — NEX Open Source</title><link rel="icon" type="image/svg+xml" href="../assets/nex-logo.svg"><link rel="stylesheet" href="../assets/style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="topbar"><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="38" height="38"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><nav aria-label="Main navigation"><a href="../index.html">Projects</a><a href="../roadmap.html">Roadmap</a><a href="../SUBDOMAINS.md">Subdomains</a><a href="../index.html#feedback">Feedback</a></nav></header><main id="main">
+<section class="detail-hero">
+  <div class="wrap detail-hero-inner"><img class="detail-logo" src="../assets/nex-logo.svg" alt="NEX brand mark" width="96" height="96">
+  <div><p class="eyebrow"><a href="../index.html">PORTFOLIO</a> / CLI &amp; developer tools</p><h1>issue-radar</h1><p class="lead">Find the GitHub issue you’ll actually merge, ranked by merge probability.</p>
+  <div class="badges"><span class="badge ok">PUBLIC</span><span class="badge ">JavaScript</span><span class="badge ">Apache-2.0</span></div></div></div>
+</section>
+<div class="wrap detail-layout"><article class="doc"><h2 id="overview">Repository details</h2><p><a href="https://github.com/shivang-jindal/issue-radar/actions/workflows/ci.yml" rel="noopener noreferrer"><img class="inline-img" src="https://github.com/shivang-jindal/issue-radar/actions/workflows/ci.yml/badge.svg" alt="ci" loading="lazy"></a></p>
+<blockquote>**Issue discovery ranked by how likely <em>you</em> are to get it merged.**</blockquote>
+<blockquote>Not a label list. A merge-probability model with a feedback loop.</blockquote>
+<p><strong>Archetype:</strong> CLI + GitHub App + VS Code ext · <strong>Buzz:</strong> 🔥🔥🔥🔥 · <strong>Build speed:</strong> Fast</p>
+<hr>
+<h2 id="install">Install</h2>
+<p>Requires Node.js &gt;= 20. Zero dependencies — nothing to install besides this package.</p>
+<pre class="code"><code class="language-bash">
+npm install -g issue-radar    # or: npx issue-radar --help (no install)
+radar --help
+</code></pre>
+<h2 id="60-second-demo">60-second demo</h2>
+<pre class="code"><code class="language-bash">
+node src/cli.js scan &lt;owner/repo&gt; --offline --fixture recorded.json
+</code></pre>
+<h2 id="the-problem">The problem</h2>
+<p><code>good first issue</code> lists are static, stale, and dumb. They filter by label and language — that&#39;s it. A contributor burns an evening on an issue nobody answered in 9 months, or one with 4 abandoned PR attempts, or one the maintainer already silently decided not to fix.</p>
+<p>Meanwhile maintainers watch first-timers pick unwinnable issues and churn out of the project forever. Nobody has data on why.</p>
+<p>Existing tools (<code>good-first-issue</code>, <code>up-for-grabs</code>, <code>First Timers Only</code>) are 2015-era scrapers. They answer &quot;what&#39;s labeled easy.&quot; Nobody answers **&quot;what&#39;s labeled easy <em>for me, right now, with a real shot at merging</em>?&quot;**</p>
+<h2 id="the-idea">The idea</h2>
+<pre class="code"><code class="language-bash">
+$ issue-radar --lang ts --hours 6
+  1. vercel/next.js #61234  ★ 0.87  stale docs on route handlers
+     maintainer: answers in ~4h · 0 competing PRs · touches 2 files
+     matches your fingerprint: app router (14 commits), MDX (3 PRs merged)
+
+  2. bun-lang/bun #9821    ★ 0.79  flaky test in test/js/node/net
+     maintainer: answers in ~1d · 1 abandoned attempt (superseded)
+     matches: test infra (6 PRs merged)
+
+  …
+$ issue-radar watch --notify slack
+</code></pre>
+<p><strong>Signals (v0, no ML needed):</strong></p>
+<ul>
+<li>maintainer median first-response time (GraphQL history)</li>
+<li>issue freshness, comment velocity, <code>stale</code> bot presence</li>
+<li>competing / abandoned PR attempts (linked + cross-referenced PRs)</li>
+<li>scope clarity: has acceptance criteria? has repro? labels vs. actual size</li>
+<li>code-touch footprint: files changed by similar past fixes</li>
+<li><strong>your fingerprint:</strong> git log + merged-PR history → stack, subsystems, style</li>
+</ul>
+<p>Output is always <strong>ranked with reasons attached</strong>, so it&#39;s inspectable — not a black box score.</p>
+<h2 id="why-it-wins">Why it wins</h2>
+<ul>
+<li><strong>The feedback loop is the moat.</strong> Every time a radar-recommended issue leads to a merged PR, the model gets a labeled outcome. Nobody else has that data pipeline because nobody else closes the loop.</li>
+<li><strong>Two-sided.</strong> Contributors get wins; maintainers get their easy issues <em>worked</em> instead of rotted. Maintainer adoption is a feature, not friction.</li>
+<li><strong>Local-first.</strong> Token stays on your machine, fingerprint computed from your local git history. No account.</li>
+<li><strong>Notifications make it sticky.</strong> A CLI you run occasionally is a toy; a digest that pings you Tuesday morning is a habit.</li>
+</ul>
+<h2 id="who-wants-it">Who wants it</h2>
+<p>New contributors (largest group, constantly searching), maintainers of mid-size repos (1k–100k stars, real triage load), and companies running &quot;hacktoberfest&quot; or onboarding programs who want to <em>measure</em> time-to-first-PR.</p>
+<h2 id="features">Features</h2>
+<p><strong>v0 (weekend):</strong> scan N repos for <code>good first issue</code>/<code>help wanted</code> → rank by freshness + response time + competing PRs → pretty table + <code>--json</code>. <strong>v1:</strong> your fingerprint from local git + GitHub merged PRs; <code>watch</code> daemon; digest email/Slack; GitHub App that comments &quot;this is a good fit for newcomers because…&quot; on freshly-labeled issues; VS Code panel. <strong>v2:</strong> merge-probability model trained on public outcomes (logistic/GBM first, not LLMs); org dashboard (&quot;your good-first-issues rotted in 41 days median&quot;); maintainer-side <code>radar triage</code> that suggests which issues to <em>label</em> for best match rate.</p>
+<h2 id="architecture">Architecture</h2>
+<pre class="code"><code class="language-">
+GitHub GraphQL ──► ingest (issues, PRs, reviews, timelines)
+                          │
+        ┌─────────────────┼──────────────────┐
+   repo signals      outcome labels      your fingerprint
+   (response time,   (merged/closed      (local git log,
+    attempts,         PR ↔ issue links)   merged PRs,
+    scope cues)                             stack)
+        └─────────────────┼──────────────────┘
+                          ▼
+               ranker (explainable weights → v2 ML)
+                          ▼
+        terminal · JSON · digest · VS Code · App comment
+</code></pre>
+<p>Everything is cached in a local SQLite file; a scan of 50 repos is a background job, not a blocking call.</p>
+<h2 id="growth-loop">Growth loop</h2>
+<ol>
+<li>Contributor finds a merged PR via radar → tells the maintainer → maintainer installs the App. Organic two-sided loop.</li>
+<li><code>radar badge</code> for repos: <code>🎯 6 issues ready for you</code> (per-visitor GitHub OAuth version later; anonymous count first).</li>
+<li>Hacktoberfest-season launch. Every October, this is a search trend.</li>
+<li>Digest is inherently shareable (&quot;this week&#39;s best 5 issues&quot; per language).</li>
+</ol>
+<h2 id="competitors-wedge">Competitors &amp; wedge</h2>
+<div class="table-wrap"><table><thead><tr><th>Existing</th><th>Gap you exploit</th></tr></thead><tbody><tr><td><code>good-first-issue</code> (VS Code)</td><td>Label scrape only, no ranking, no personalization</td></tr><tr><td><code>up-for-grabs.net</code></td><td>Same — a directory, not an engine</td></tr><tr><td>GitHub&#39;s own &quot;recommended issues&quot;</td><td>Shallow, opaque, closed</td></tr><tr><td>Search + <code>is:issue label:&quot;good first issue&quot;</code></td><td>You still do all the judgment work</td></tr></tbody></table></div>
+<p><strong>Wedge:</strong> merge-probability + personal fingerprint + maintainer-side metrics.</p>
+<h2 id="48-hour-mvp">48-hour MVP</h2>
+<ol>
+<li>Day 1 AM: GraphQL fetch of 30 curated repos → issues + their PR links + comment timestamps. Cache in SQLite.</li>
+<li>Day 1 PM: scoring function (weights, no ML) + table output + <code>--json</code>.</li>
+<li>Day 2 AM: fingerprint = your last 200 merged commits&#39; paths + languages.</li>
+<li>Day 2 PM: run it for 5 real contributors, get quotes, write the Show HN post with the actual top-10 list for TypeScript.</li>
+</ol>
+<h2 id="monetization-open-core">Monetization (open core)</h2>
+<ul>
+<li>Free: CLI, local fingerprint, JSON, unlimited public repos.</li>
+<li><strong>Maintainer tier:</strong> triage dashboard, rotted-issue alerts, &quot;label suggestion&quot; bot, time-to-first-PR analytics, private repos.</li>
+<li><strong>Org tier:</strong> internal-repo radar across a company&#39;s repos, onboarding program metrics.</li>
+</ul>
+<h2 id="risks">Risks</h2>
+<ul>
+<li><strong>Cold start on fingerprint</strong> for brand-new contributors → fall back to language + popularity priors, still useful.</li>
+<li><strong>GraphQL rate limits</strong> → per-user tokens, heavy caching, background sync.</li>
+<li><strong>Maintainers game the metrics</strong> → measure outcomes (merged PRs), not activity.</li>
+</ul>
+<h2 id="build-test">Build &amp; test</h2>
+<p>Zero runtime dependencies - Node &gt;= 20 only. No <code>npm install</code>, no lockfile.</p>
+<pre class="code"><code class="language-bash">
+# run from the issue-radar directory (bin name: radar)
+node src/cli.js --help
+node src/cli.js scan &lt;owner/repo&gt; --offline --fixture recorded.json   # replay a recorded API payload
+node src/cli.js why &lt;owner/repo&gt;#42 --fixture recorded.json          # full signal breakdown
+node src/cli.js fingerprint                                          # build the local fingerprint (offline)
+node src/cli.js stats                                                # your application/merge history
+node --test test/                                                    # 100 tests
+</code></pre>
+<h2 id="v0-status">v0 status</h2>
+<p><strong>Shipped, covered by 100 passing tests:</strong></p>
+<ul>
+<li><strong>Scan</strong>: ranks issues by merge probability from transparent, per-signal scoring - reproduction quality, freshness, maintainer response time, competing PRs, abandonment, scope/size labels, reporter footprint, comment activity, and fingerprint match; <code>--min-score</code>, <code>--label</code>, <code>--lang</code>, <code>--hours</code>, <code>--limit</code>, and <code>--budget</code> (a hard API-call cap)</li>
+<li><strong>Why</strong>: the full signal-by-signal breakdown for one issue, with weights</li>
+<li><strong>Watch</strong>: `radar watch [owner/repo] --state &lt;file&gt; --iterations &lt;n&gt; [--interval &lt;seconds&gt;]` polls repeatedly (all existing scan flags apply), pausing <code>--interval</code> seconds between passes (default 60); the first pass prints every match and writes <code>{owner/repo#number: updatedAt}</code> state, later passes print only new or newly-updated issues, nothing new prints <code>no new issues</code> (exit 0), and a corrupt state file is an honest stderr error with exit 3</li>
+<li><strong>Fingerprint/stats</strong>: a local, offline model of the issues you actually merged, plus application history computed from cached data</li>
+<li><strong>Honesty rails</strong>: <code>--offline</code> never touches the network (with <code>--fixture</code>, recorded responses replay exactly), cache TTLs with <code>--refresh</code>, and budget exhaustion is reported rather than silently truncating results</li>
+<li><strong>Output</strong>: terminal table, <code>--json</code>, <code>--format md</code></li>
+<li><strong>Tests</strong>: scoring math with fixed clocks, signal parsing against recorded GitHub payloads, cache TTL/refresh behavior, budget enforcement, offline/fixture replay, fingerprint cold start, determinism (two scans, identical JSON), CLI exit codes</li>
+</ul>
+<p><strong>Deferred (v1+, documented, not silently dropped):</strong> the GitHub Action + PR badge, org-wide radar, time-to-first-PR analytics, and a learned model over the outcome corpus (v0&#39;s explicit signal weights are the transparent, gameable-on-purpose baseline).</p></article>
+<aside class="aside"><div class="aside-card"><h2>At a glance</h2><dl class="fact-grid"><div class="fact"><dt>Repository</dt><dd><a href="https://github.com/shivang-jindal/issue-radar" rel="noopener noreferrer">shivang-jindal/issue-radar ↗</a></dd></div><div class="fact"><dt>Visibility</dt><dd>Public</dd></div><div class="fact"><dt>Language</dt><dd>JavaScript</dd></div><div class="fact"><dt>License</dt><dd>Apache-2.0</dd></div><div class="fact"><dt>Stars</dt><dd>0</dd></div><div class="fact"><dt>Open issues</dt><dd>0</dd></div><div class="fact"><dt>Last updated</dt><dd>2026-10-25</dd></div><div class="fact"><dt>Created</dt><dd>2026-10-25</dd></div><div class="fact"><dt>Package</dt><dd><code>issue-radar</code></dd></div><div class="fact"><dt>Version</dt><dd>0.1.0</dd></div><div class="fact"><dt>Commands</dt><dd><code>radar</code></dd></div><div class="fact"><dt>Node</dt><dd>&gt;=20</dd></div><div class="fact"><dt>Runtime deps</dt><dd>0</dd></div><div class="fact"><dt>Topics</dt><dd><code>contribution</code> <code>first-pr</code> <code>github-issues</code> <code>good-first-issue</code> <code>issue-triage</code> <code>open-source</code></dd></div></dl></div>
+<div class="aside-card"><h2>Links</h2><p><a class="button" href="https://github.com/shivang-jindal/issue-radar" rel="noopener noreferrer">Open on GitHub ↗</a></p><p><a class="button ghost" href="../index.html">← All repositories</a></p></div>
+<div class="aside-card"><h2>More in CLI &amp; developer tools</h2><ul class="plain"><li><a href="../projects/claude-forge.html">claude-forge</a></li><li><a href="../projects/ctxc.html">ctxc</a></li><li><a href="../projects/dep-doctor.html">dep-doctor</a></li><li><a href="../projects/dxlint.html">dxlint</a></li></ul></div></aside></div>
+</main><footer><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="32" height="32"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><span>30 repositories. Independent by design.</span><a href="https://github.com/shivang-jindal">GitHub profile ↗</a><span class="copyright">© 2026</span></footer><script src="../assets/app.js" defer></script></body>
+</html>

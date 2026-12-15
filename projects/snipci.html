@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#050805"><meta name="description" content="CI that runs every code snippet in your README, docs, and docstrings."><title>snipci — NEX Open Source</title><link rel="icon" type="image/svg+xml" href="../assets/nex-logo.svg"><link rel="stylesheet" href="../assets/style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="topbar"><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="38" height="38"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><nav aria-label="Main navigation"><a href="../index.html">Projects</a><a href="../roadmap.html">Roadmap</a><a href="../SUBDOMAINS.md">Subdomains</a><a href="../index.html#feedback">Feedback</a></nav></header><main id="main">
+<section class="detail-hero">
+  <div class="wrap detail-hero-inner"><img class="detail-logo" src="../assets/nex-logo.svg" alt="NEX brand mark" width="96" height="96">
+  <div><p class="eyebrow"><a href="../index.html">PORTFOLIO</a> / CLI &amp; developer tools</p><h1>snipci</h1><p class="lead">CI that runs every code snippet in your README, docs, and docstrings.</p>
+  <div class="badges"><span class="badge ok">PUBLIC</span><span class="badge ">JavaScript</span><span class="badge ">Apache-2.0</span></div></div></div>
+</section>
+<div class="wrap detail-layout"><article class="doc"><h2 id="overview">Repository details</h2><p><a href="https://github.com/shivang-jindal/snipci/actions/workflows/ci.yml" rel="noopener noreferrer"><img class="inline-img" src="https://github.com/shivang-jindal/snipci/actions/workflows/ci.yml/badge.svg" alt="ci" loading="lazy"></a></p>
+<blockquote><strong>CI that runs every code snippet in your README, docs, and docstrings.</strong></blockquote>
+<blockquote>Ship a badge the day your examples start rotting.</blockquote>
+<p><strong>Archetype:</strong> CLI + GitHub Action + badge · <strong>Buzz:</strong> 🔥🔥🔥🔥🔥 · <strong>Build speed:</strong> Fast</p>
+<hr>
+<h2 id="install">Install</h2>
+<p>Requires Node.js &gt;= 20. Zero dependencies — nothing to install besides this package.</p>
+<pre class="code"><code class="language-bash">
+npm install -g snipci    # or: npx snipci --help (no install)
+snipci --help
+</code></pre>
+<h2 id="60-second-demo">60-second demo</h2>
+<pre class="code"><code class="language-bash">
+node src/cli.js run README.md
+</code></pre>
+<h2 id="the-problem">The problem</h2>
+<p>The single worst first experience in software: you copy the README&#39;s 6-line quickstart, paste it, and get <code>TypeError</code>. The example is 14 months old, the API changed, nobody ran it since.</p>
+<p>There <em>are</em> per-language tools (<code>doctest</code>, <code>mdsh</code>, <code>runme</code>, Jupyter, swift-doc) but nothing that walks a whole repo — markdown + MDX + RST + notebooks + docstrings — across languages, in one CI step, with a badge.</p>
+<p>And docs rot invisibly. There&#39;s no signal. So it never gets fixed.</p>
+<h2 id="the-idea">The idea</h2>
+<p>Annotate nothing by default. Fence meta where you need control:</p>
+<pre class="code"><code class="language-`markdown">
+</code></pre>
+<p>import { connect } from &quot;acme&quot;; const c = await connect();          // snipci: run console.log(c.ping());              // snipci: expect &quot;pong&quot;</p>
+<pre class="code"><code class="language-">
+
+</code></pre>
+<p>npm install acme                    # snipci: skip  (network)</p>
+<pre class="code"><code class="language-">
+
+</code></pre>
+<p>from acme import connect            # snipci: expect-error  (renamed in v3)</p>
+<pre class="code"><code class="language-">
+</code></pre>
+<pre class="code"><code class="language-bash">
+$ snipci run
+  docs/quickstart.md        3 snippets  ✅ 1.2s   (cached: 2)
+  docs/migration.md        11 snippets  ❌ 1      ← line 44: ReferenceError
+  README.md                 6 snippets  ✅ 0.4s
+  src/*.py docstrings       8 snippets  ✅ 2.1s
+  ────────────────────────────────────────────────
+  28 snippets · 27 passing · 4.1s   docs: failing
+</code></pre>
+<ul>
+<li><strong>PR comment</strong> shows the failing example + the diff that would fix it.</li>
+<li><strong>Badge</strong> <code>docs: passing | failing</code> (shields endpoint included).</li>
+<li><strong>Cache by snippet hash</strong> — unchanged examples don&#39;t re-run. Cold on a PR, warm on main. Sub-10s on most repos.</li>
+<li><strong>Isolation:</strong> Docker/Podman, or microVM later. Never runs on your runner bare.</li>
+</ul>
+<h2 id="why-it-wins">Why it wins</h2>
+<ul>
+<li><strong>Universal coverage is the whole product.</strong> Everyone has <em>some</em> doctesting; nobody has &quot;the whole repo, any language, one badge.&quot;</li>
+<li><strong>Badge virality is proven</strong> (coverage, CI status, security). Same psychology, new currency: <em>docs trust</em>.</li>
+<li><strong>It&#39;s a bug detector for your front door.</strong> Broken examples = churned users who never file an issue — you never even learn you lost them.</li>
+<li><strong>Composes:</strong> feeds <code>dxlint</code> (README quickstart validity rule) and <code>firstday</code> (guaranteed-to-run onboarding).</li>
+</ul>
+<h2 id="who-wants-it">Who wants it</h2>
+<p>Maintainers of libraries with 50+ README/doc examples (SDKs, frameworks, CLIs, data tools), docs teams, and anyone whose &quot;Getting Started&quot; is their sales page.</p>
+<h2 id="features">Features</h2>
+<p><strong>v0 (weekend):</strong> markdown only · node + python runners · explicit meta tags · local <code>snipci run</code> · exit code. <strong>v1:</strong> GitHub Action + PR comment + badge · snippet cache · <code>expect</code>/<code>expect-error</code> assertions · docker isolation · RST + MDX. <strong>v2:</strong> notebooks + docstrings · <code>snipci suggest</code> (LLM proposes the corrected snippet, opens a PR) · multi-language matrix per snippet · docs site plugin · <code>docs:</code> score leaderboard.</p>
+<h2 id="architecture">Architecture</h2>
+<pre class="code"><code class="language-snipci=&quot;skip">
+parsers (md/mdx/rst/ipynb/pydoc)
+        │  → AST of code blocks + meta
+        ▼
+  planner (dedupe, hash, skip rules, changed-files filter)
+        │
+        ▼
+  runner pool (docker/podman)  ← language adapters: node, py, go, rust…
+        │
+        ▼
+  reporter: terminal · JSON · PR comment · shields.io endpoint · cache (content-addressed)
+</code></pre>
+<p>Roughly: <strong>parser (1 day) → planner (half day) → adapters (2 days) → reporter (half day).</strong> Everything else is polish.</p>
+<h2 id="growth-loop">Growth loop</h2>
+<ol>
+<li>Badge → every README becomes an ad.</li>
+<li><code>snipci init</code> writes annotations in &lt;30s and prints before/after.</li>
+<li><strong>Open PRs against popular repos</strong> where you found a broken example. Merge rate on &quot;your README is broken, here&#39;s the fix + the badge&quot; is extremely high. That is your entire distribution strategy, week 1.</li>
+<li>Weekly &quot;docs are rotting&quot; report for stars of the ecosystem.</li>
+</ol>
+<h2 id="competitors-wedge">Competitors &amp; wedge</h2>
+<div class="table-wrap"><table><thead><tr><th>Existing</th><th>Gap you exploit</th></tr></thead><tbody><tr><td><code>doctest</code> / <code>pytest --doctest-modules</code></td><td>One language, one ecosystem</td></tr><tr><td><code>runme</code> / <code>mdsh</code></td><td>Execution-oriented, no CI/badge/multi-lang story</td></tr><tr><td>Jupyter / Quarto</td><td>Notebook-first, heavy</td></tr><tr><td><code>criterion</code>/<code>insta</code>-style</td><td>Tests code, not prose</td></tr></tbody></table></div>
+<p><strong>Wedge:</strong> cross-language + cache + badge + &quot;opens the fix PR for you.&quot;</p>
+<h2 id="48-hour-mvp">48-hour MVP</h2>
+<ol>
+<li>Day 1: markdown fence parser with meta tags → runner for node/python → <code>snipci run</code> locally with pass/fail table.</li>
+<li>Day 2 AM: GitHub Action + PR comment template + shields endpoint (it&#39;s just a JSON file + a shields dynamic card).</li>
+<li>Day 2 PM: run it against 10 popular repos, save the failure screenshots, publish results. &quot;8 of the 10 most-starred X repos have broken README examples&quot; is the post.</li>
+</ol>
+<h2 id="monetization-open-core">Monetization (open core)</h2>
+<ul>
+<li>Free: CLI, Action, badge — forever. (The badge <em>is</em> the marketing.)</li>
+<li><strong>Pro:</strong> hosted dashboard across repos, docs coverage over time, <code>suggest</code> + auto-fix PRs, org-wide docs score, private registry support.</li>
+</ul>
+<h2 id="risks">Risks</h2>
+<ul>
+<li><strong>Snippets needing network/credentials.</strong> Default <code>skip</code> + explicit opt-in + fixture mode. Be conservative; false failures are fatal to adoption.</li>
+<li><strong>Flaky examples (time, randomness).</strong> Seeded RNG, frozen clock injection, retry-once then fail.</li>
+<li><strong>Annotation fatigue.</strong> Zero-config defaults must work; meta is escape hatch only.</li>
+</ul>
+<hr>
+<h2 id="build-test">Build &amp; test</h2>
+<p>Zero runtime dependencies — Node ≥ 20 only. No <code>npm install</code>, no lockfile.</p>
+<pre class="code"><code class="language-bash">
+# run from the snipci directory
+node src/cli.js --help          # usage, directives, exit codes
+node src/cli.js run README.md   # self-hosting gate (also asserted by the test suite)
+node src/cli.js check           # CI gate: exit 1 on failures not in the baseline
+node --test test/               # 78 tests (parser, fixture, env-isolation, exit-code, self-tests)
+</code></pre>
+<p>(<code>run-tests.js</code> + <code>test/package.json</code> are a portability shim: on Node ≥ 21 the positional argument to <code>--test</code> is a glob, and bare <code>test/</code> matches the directory itself — the shim executes the suite in that case. On Node 20, <code>node --test test/</code> searches the directory directly and never touches it.)</p>
+<p>The next snippet is genuinely executed by snipci every time this README is checked (the test suite asserts <code>snipci run README.md</code> exits 0):</p>
+<pre class="code"><code class="language-js">
+console.log(&quot;snipci: docs do not lie&quot;);
+</code></pre>
+<h2 id="v0-status">v0 status</h2>
+<p><strong>Shipped, covered by 78 passing tests:</strong></p>
+<ul>
+<li>Markdown fence extraction: <code> </code>`<code> </code>/<code>~~~</code> fences ≥ 3 long, info strings, nested blocks (4-backtick demos keep their inner fences), CRLF/CR input, unclosed fences; stable snippet ids = hash(path + heading anchor + content)</li>
+<li>Directives: <code>run</code>, <code>skip [reason=…]</code>, <code>expect=&lt;string&gt;</code> (exact after trim + CRLF normalization), <code>expect-regex=&lt;re&gt;</code>, <code>expect-exit=&lt;n&gt;</code>, <code>expect-error</code>, <code>timeout=&lt;s&gt;</code> (default 30, max 300), <code>id=&lt;stable&gt;</code>, <code>cwd=&lt;path&gt;</code> — written either as <code>snipci=&quot;run timeout=10 expect=&#39;ok&#39;&quot;</code> inside the fence info string or as first-line comments (<code># snipci: skip</code>, <code>// snipci: expect &quot;pong&quot;</code>, <code>&lt;!-- snipci: run --&gt;</code>); inline beats fence meta; unknown directives are hard errors naming <code>file:line</code></li>
+<li>Adapters: JavaScript → temp <code>.mjs</code>; TypeScript runs only when the fence is actually plain JS, otherwise <code>skipped: no-runtime</code> (v0 does not strip types); bash → <code>no-bash</code> unless a shell is found (win32 needs Git Bash etc.); Python → <code>no-interpreter</code> when python is absent</li>
+<li>Execution hygiene: <code>spawn</code> with <code>shell:false</code>, clean env allowlist (<code>PATH</code>, <code>SYSTEMROOT</code>, <code>TEMP</code>, <code>LANG</code>), fresh temp working dir per snippet, timeout kills the process tree (<code>taskkill /T /F</code> on win32, process group on POSIX), stdout/stderr capped at 64 KB</li>
+<li>Planner + config: <code>snipci.config.json</code> (paths, ignore, default run/skip, timeout, baseline file), <code>--changed-only</code> via <code>git diff --name-only</code> with full-run fallback outside git, <code>.snipci-baseline.json</code> (known failures still run and are reported but do not fail CI), <code>--update-baseline</code></li>
+<li>CLI: <code>snipci run|check|list|init|help|version</code>, terminal table with per-file counts/durations and an expected-vs-actual line diff, <code>--format json</code>, exit codes 0/1/2/3 per SPEC</li>
+<li>Self-hosting gate: this README&#39;s fences are annotated (skips carry reasons) and <code>snipci run README.md</code> is asserted green by the test suite</li>
+<li><code>--jobs N</code> on run/check: a worker pool executes snippets with N-way concurrency while human and JSON reports stay identical in content and ordering to the sequential run (durations aside); default <code>--jobs 1</code></li>
+</ul>
+<p><strong>Deferred</strong> (v1+, per SPEC)</p>
+<ul>
+<li>Snippet cache and dedupe (<code>0 cached</code> is always printed); Docker/Podman isolation, network egress allowlist, secrets redaction</li>
+<li>GitHub Action + PR comment + badge, junit/markdown/shields reporters</li>
+<li><code>.mdx</code>/<code>.rst</code>/<code>.ipynb</code>/docstring extraction; group sessions, setup blocks; <code>env=</code>, <code>image=</code>, <code>fixture=</code>, <code>seed=</code> directives; RE2-semantics regex safety</li>
+<li><code>snipci explain|replay|suggest</code></li>
+</ul></article>
+<aside class="aside"><div class="aside-card"><h2>At a glance</h2><dl class="fact-grid"><div class="fact"><dt>Repository</dt><dd><a href="https://github.com/shivang-jindal/snipci" rel="noopener noreferrer">shivang-jindal/snipci ↗</a></dd></div><div class="fact"><dt>Visibility</dt><dd>Public</dd></div><div class="fact"><dt>Language</dt><dd>JavaScript</dd></div><div class="fact"><dt>License</dt><dd>Apache-2.0</dd></div><div class="fact"><dt>Stars</dt><dd>0</dd></div><div class="fact"><dt>Open issues</dt><dd>0</dd></div><div class="fact"><dt>Last updated</dt><dd>2026-10-25</dd></div><div class="fact"><dt>Created</dt><dd>2026-10-25</dd></div><div class="fact"><dt>Package</dt><dd><code>snipci</code></dd></div><div class="fact"><dt>Version</dt><dd>0.1.0</dd></div><div class="fact"><dt>Commands</dt><dd><code>snipci</code></dd></div><div class="fact"><dt>Node</dt><dd>&gt;=20</dd></div><div class="fact"><dt>Runtime deps</dt><dd>0</dd></div><div class="fact"><dt>Topics</dt><dd><code>ci</code> <code>code-snippets</code> <code>docs</code> <code>documentation-testing</code> <code>github-actions</code> <code>verification</code></dd></div></dl></div>
+<div class="aside-card"><h2>Links</h2><p><a class="button" href="https://github.com/shivang-jindal/snipci" rel="noopener noreferrer">Open on GitHub ↗</a></p><p><a class="button ghost" href="../index.html">← All repositories</a></p></div>
+<div class="aside-card"><h2>More in CLI &amp; developer tools</h2><ul class="plain"><li><a href="../projects/claude-forge.html">claude-forge</a></li><li><a href="../projects/ctxc.html">ctxc</a></li><li><a href="../projects/dep-doctor.html">dep-doctor</a></li><li><a href="../projects/dxlint.html">dxlint</a></li></ul></div></aside></div>
+</main><footer><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="32" height="32"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><span>30 repositories. Independent by design.</span><a href="https://github.com/shivang-jindal">GitHub profile ↗</a><span class="copyright">© 2026</span></footer><script src="../assets/app.js" defer></script></body>
+</html>

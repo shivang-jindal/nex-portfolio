@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#050805"><meta name="description" content="Grade a repository’s contributor experience and get a fix PR."><title>dxlint — NEX Open Source</title><link rel="icon" type="image/svg+xml" href="../assets/nex-logo.svg"><link rel="stylesheet" href="../assets/style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="topbar"><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="38" height="38"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><nav aria-label="Main navigation"><a href="../index.html">Projects</a><a href="../roadmap.html">Roadmap</a><a href="../SUBDOMAINS.md">Subdomains</a><a href="../index.html#feedback">Feedback</a></nav></header><main id="main">
+<section class="detail-hero">
+  <div class="wrap detail-hero-inner"><img class="detail-logo" src="../assets/nex-logo.svg" alt="NEX brand mark" width="96" height="96">
+  <div><p class="eyebrow"><a href="../index.html">PORTFOLIO</a> / CLI &amp; developer tools</p><h1>dxlint</h1><p class="lead">Grade a repository’s contributor experience and get a fix PR.</p>
+  <div class="badges"><span class="badge ok">PUBLIC</span><span class="badge ">JavaScript</span><span class="badge ">Apache-2.0</span></div></div></div>
+</section>
+<div class="wrap detail-layout"><article class="doc"><h2 id="overview">Repository details</h2><p><a href="https://github.com/shivang-jindal/dxlint/actions/workflows/ci.yml" rel="noopener noreferrer"><img class="inline-img" src="https://github.com/shivang-jindal/dxlint/actions/workflows/ci.yml/badge.svg" alt="ci" loading="lazy"></a></p>
+<blockquote><strong>Lint your repository&#39;s onboarding. Get a grade. Get a fix PR.</strong></blockquote>
+<blockquote>ESLint for the thing that decides whether strangers ever contribute.</blockquote>
+<p><strong>Archetype:</strong> CLI + GitHub Action + badge · <strong>Buzz:</strong> 🔥🔥🔥🔥 · <strong>Build speed:</strong> Fast</p>
+<hr>
+<h2 id="install">Install</h2>
+<p>Requires Node.js &gt;= 20. Zero dependencies — nothing to install besides this package.</p>
+<pre class="code"><code class="language-bash">
+npm install -g dxlint    # or: npx dxlint --help (no install)
+dxlint --help
+</code></pre>
+<h2 id="60-second-demo">60-second demo</h2>
+<pre class="code"><code class="language-bash">
+node src/cli.js lint ./myrepo
+</code></pre>
+<h2 id="the-problem">The problem</h2>
+<p>Open source has a leaking-bucket problem and nobody measures it. A well-meaning newcomer:</p>
+<ol>
+<li>lands on the README → quickstart is 3 years stale</li>
+<li>clones → <code>npm test</code> fails on a fresh machine</li>
+<li>reads CONTRIBUTING → it&#39;s a wall of text with no &quot;where do I start?&quot;</li>
+<li>opens a PR → CI takes 47 minutes, then nobody reviews for 3 weeks</li>
+<li>leaves. Silently. You never get the data point.</li>
+</ol>
+<p>Maintainers can&#39;t see any of this. Coverage has a percentage, security has audits, dependencies have bots — <strong>contributor experience has nothing.</strong></p>
+<h2 id="the-idea">The idea</h2>
+<pre class="code"><code class="language-bash">
+$ dxlint ./myrepo
+  CONTRIBUTING.md exists                      ✅
+  README quickstart runs (fresh clone)        ✅  42s
+  npm test passes from clean checkout         ❌  missing devDependency
+  CI feedback &lt; 10 min                        ⚠️  p50 = 34 min
+  good first issue exists &amp; is &lt; 90d stale    ❌  oldest is 411 days
+  Issue + PR templates                        ✅
+  Median first response on PRs                ⚠️  11 days
+  SECURITY.md                                 ❌
+
+  Grade: C+    → dxlint fix  (opens a PR with 4 mechanical fixes)
+  → JSON + badge + full report at dxlint.report
+</code></pre>
+<p>~30 rules, grouped: <strong>docs</strong>, <strong>build</strong>, <strong>ci</strong>, <strong>triage</strong>, <strong>community</strong>. Each rule is deterministic, documented, and has an auto-fix where one exists. <code>dxlint fix</code> opens a PR with only mechanical changes (templates, labels, badges, broken quickstart) — never opinionated rewrites.</p>
+<h2 id="why-it-wins">Why it wins</h2>
+<ul>
+<li><strong>Grade culture works.</strong> Lighthouse, security scorecards, Core Web Vitals — people optimize public numbers. A grade <em>is</em> the distribution.</li>
+<li><strong>Every rule is a shareable insight.</strong> &quot;Your good-first-issues are 411 days stale&quot; gets retweeted. That&#39;s free marketing per scan.</li>
+<li><strong>Two audiences, one artifact.</strong> Contributors read the grade before choosing where to spend an evening; maintainers fix it.</li>
+<li><strong>Composable:</strong> <code>snipci</code> powers the quickstart rule; <code>issue-radar</code> powers the triage rules; <code>firstday</code> consumes the grade to decide if a repo is newcomer-ready.</li>
+</ul>
+<h2 id="who-wants-it">Who wants it</h2>
+<p>Maintainers of any repo &gt;500 stars, foundations (CNCF, Apache, Mozilla) that want portfolio-wide DX metrics, and companies that measure OSS program health.</p>
+<h2 id="features">Features</h2>
+<p><strong>v0 (weekend):</strong> 10 rules, terminal + JSON + markdown report. <strong>v1:</strong> GitHub Action, badge endpoint, <code>dxlint fix</code> PR bot, 30 rules, monorepo support, baseline file (<code>dxlint-baseline.json</code>) so you can ratchet. <strong>v2:</strong> org dashboard (grade every repo you own), trend lines, rule marketplace (community-contributed rules — <em>this</em> is how it becomes a platform), scheduled scans with rotted-issue alerts.</p>
+<h3 id="rule-starters">Rule starters</h3>
+<div class="table-wrap"><table><thead><tr><th>Rule</th><th>Fix</th></tr></thead><tbody><tr><td><code>build/fresh-clone</code></td><td><code>npm test</code>/<code>make test</code> in clean container</td><td>report only</td></tr><tr><td><code>docs/quickstart-runs</code></td><td>snippet executes</td><td>via <code>snipci</code></td></tr><tr><td><code>ci/feedback-latency</code></td><td>p50 &lt; 10 min</td><td>report + sharding hints</td></tr><tr><td><code>triage/gfi-freshness</code></td><td><code>good first issue</code> &lt; 90d</td><td>label suggestions</td></tr><tr><td><code>triage/pr-response</code></td><td>median &lt; 7d</td><td>report</td></tr><tr><td><code>community/templates</code></td><td>issue + PR templates</td><td>auto-generate</td></tr><tr><td><code>community/security</code></td><td>SECURITY.md + private reporting</td><td>auto-generate</td></tr><tr><td><code>community/codeowners</code></td><td>CODEOWNERS coverage</td><td>suggest</td></tr><tr><td><code>docs/license</code></td><td>LICENSE at root + SPDX in package manifest</td><td>auto-generate</td></tr></tbody></table></div>
+<h2 id="architecture">Architecture</h2>
+<pre class="code"><code class="language-">
+repo checkout (shallow, cached)
+   ├─ filesystem rules      (templates, files, licenses, CODEOWNERS)
+   ├─ git-history rules     (response times, rotted issues, PR latency)
+   ├─ GitHub API rules      (labels, discussions, security policy)
+   └─ container probes      (fresh-clone build/test — cached by lockfile hash)
+        │
+        ▼
+  engine: rule registry (WASM or TS plugins) → findings[]
+        │
+        ▼
+  reporters: terminal · JSON · markdown · badge · PR
+</code></pre>
+<p>Container probes are the expensive part — run them on <code>main</code> only and cache by lockfile hash. Everything else is &lt;2s.</p>
+<h2 id="growth-loop">Growth loop</h2>
+<ol>
+<li><strong>Badge in README:</strong> <code>dxlint: A+</code>. Instant culture, same as coverage.</li>
+<li><code>dxlint scan top-1000</code> weekly report: &quot;the median popular repo grades B.&quot; Annual &quot;State of Contributor Experience&quot; report — huge link magnet.</li>
+<li>Rule marketplace: community writes rules for Go/Rust/Ruby specifics; each rule author promotes their own rule.</li>
+<li>Foundations adopt it as a program health metric → institutional distribution.</li>
+</ol>
+<h2 id="competitors-wedge">Competitors &amp; wedge</h2>
+<div class="table-wrap"><table><thead><tr><th>Existing</th><th>Gap you exploit</th></tr></thead><tbody><tr><td>OpenSSF Scorecard</td><td>Security/governance focused, not contributor UX</td></tr><tr><td>All Contributors bot</td><td>Recognition, not measurement</td></tr><tr><td>Lighthouse / Core Web Vitals</td><td>Web pages, not repos</td></tr><tr><td>Community Health Analytics (CHAOSS)</td><td>Academic, heavy, no grade, no fixes</td></tr></tbody></table></div>
+<p><strong>Wedge:</strong> one grade + auto-fix PRs + rules that actually hurt (<code>fresh-clone</code>, <code>gfi-freshness</code>).</p>
+<h2 id="48-hour-mvp">48-hour MVP</h2>
+<ol>
+<li>Day 1: 10 filesystem + git-history rules, zero GitHub API. Terminal table.</li>
+<li>Day 2 AM: JSON + markdown reporters + badge file + Action wrapper.</li>
+<li>Day 2 PM: scan 30 well-known repos, publish the grade table. The table <em>is</em> the launch.</li>
+</ol>
+<h2 id="monetization-open-core">Monetization (open core)</h2>
+<ul>
+<li>Free: CLI, Action, badge, all rules for public repos.</li>
+<li><strong>Team:</strong> private repos, trend history, org dashboard, custom rules, rotted- issue alerts, SSO.</li>
+</ul>
+<h2 id="risks">Risks</h2>
+<ul>
+<li><strong>Grades feel like public shaming.</strong> Frame as <em>progress</em> (baseline + ratchet), never rank-and-shame individuals by default.</li>
+<li><strong>Rule bikeshedding.</strong> Ship opinions, accept RFCs, keep the core list small.</li>
+<li><strong>Container probes are heavy.</strong> Cache aggressively; make them optional.</li>
+</ul>
+<hr>
+<h2 id="build-test">Build &amp; test</h2>
+<p>dxlint v0 is plain Node.js: <strong>Node ≥ 20, ESM, zero runtime dependencies</strong> — no <code>npm install</code>, no lockfile, node builtins only.</p>
+<pre class="code"><code class="language-bash">
+node --test test/          # the whole suite (this is also `npm test`)
+node src/cli.js --help     # CLI help (exits 0)
+node src/cli.js lint ./myrepo
+node src/cli.js explain community/license
+node src/cli.js rules --format json
+node src/cli.js fix ./myrepo            # dry run: previews files it would create
+node src/cli.js fix ./myrepo --apply    # creates only missing files, idempotent
+node src/cli.js badge ./myrepo --out badge.json
+</code></pre>
+<p>Notes for contributors:</p>
+<ul>
+<li><strong>Injectable everything.</strong> Rules never touch globals: the fs accessor, the git exec, and the clock are injected through the context (<code>src/context.js</code>), so tests run against a frozen clock and fake git history. Findings never embed absolute paths or timestamps, which makes <code>--format json</code> byte-identical across runs.</li>
+<li><strong>Fixture hygiene.</strong> Every test stages <code>test/fixtures/**</code> copies into a temp directory first and pins mtimes relative to the injected clock; nothing under <code>test/fixtures/</code> is ever modified (temp-dir writes only).</li>
+<li><strong><code>test/index.js</code></strong> discovers the <code>*.test.js</code> files so the mandated <code>node --test test/</code> invocation runs the full suite on every supported Node version (modern Node treats a directory argument to <code>--test</code> as a literal path, so the directory provides its own runnable entry).</li>
+</ul>
+<h2 id="v0-status">v0 status</h2>
+<p>Implemented (the README&#39;s &quot;v0 (weekend)&quot; scope, SPEC §3–§6 for the cheap tier):</p>
+<ul>
+<li><strong>Rule engine</strong> — `Rule { id, title, severity, tier, fixable, docs, evaluate(ctx), fix?(ctx, finding) }`. Findings carry a newcomer-framed message, evidence, remediation, location, and a <code>fixable</code> flag. Every rule runs inside its own try/catch: a crashing rule is reported as a rule error (and excluded from the grade denominator) — it never aborts the scan.</li>
+<li><strong>Exactly 10 cheap-tier rules</strong>, zero network, zero containers:</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Rule</th><th>Check</th></tr></thead><tbody><tr><td><code>community/license</code></td><td>LICENSE at root + SPDX field in package.json/pyproject/Cargo.toml, consistent</td></tr><tr><td><code>community/contributing</code></td><td>exists, ≤ 12 months stale (git log → file mtime fallback), has a getting-started section</td></tr><tr><td><code>community/code-of-conduct</code></td><td>CODE_OF_CONDUCT.md present</td></tr><tr><td><code>community/security</code></td><td>SECURITY.md / .github/SECURITY.md with a private contact channel</td></tr><tr><td><code>community/templates</code></td><td>≥ 1 issue template + a PR template</td></tr><tr><td><code>community/codeowners</code></td><td>CODEOWNERS covers ≥ 80% of top-level paths</td></tr><tr><td><code>docs/readme-quickstart</code></td><td>README has install + usage snippets in fences</td></tr><tr><td><code>docs/changelog</code></td><td>exists + touched in the last 90 days</td></tr><tr><td><code>build/test-command</code></td><td>one documented command runs tests (scripts.test / Makefile / README)</td></tr><tr><td><code>build/lockfile</code></td><td>lockfile committed for each detected ecosystem</td></tr></tbody></table></div>
+<ul>
+<li><strong>Grading exactly per SPEC §5</strong> — per-rule pass=1 / warning=.5 / fail=0; severity weights error 3 / warning 2 / info 1; group weights docs .20, build .25, ci .20, triage .20, community .15; the letter thresholds from the spec. Rules that didn&#39;t run (skipped, tier not selected, rule error) are <strong>excluded from the denominator</strong> and every report shows coverage: <code>Grade: A- (91.42) — 10/12 rules evaluated (83.3%)</code>. Because v0 has no ci/triage rules, present-group weights renormalize over the groups that actually ran — a grade never silently improves because checks vanished.</li>
+<li><strong>Reporters</strong> — terminal (findings grouped by severity + newcomer narrative + grade + <code>dxlint fix</code> hint), <code>--format json</code> (stable schema, deterministic), <code>--format md</code>, and <code>dxlint badge</code> writing Shields JSON.</li>
+<li><strong><code>--format github</code></strong> — GitHub Actions workflow commands: one <code>::error file=&lt;path&gt;,line=&lt;line&gt;,col=&lt;col&gt;,title=&lt;ruleId&gt;::&lt;message&gt;</code> annotation per finding (with GH <code>%%/%0D/%0A</code> escaping) plus a final <code>::notice::dxlint: &lt;grade&gt; grade, &lt;N&gt; findings</code> summary line</li>
+<li><strong><code>dxlint fix</code></strong> — dry-run by default (lists the files it <em>would</em> create with content previews); <code>--apply</code> creates only missing files (LICENSE stub with an SPDX note, SECURITY.md, CODE_OF_CONDUCT.md, issue/PR templates), never edits existing prose, never deletes, and is idempotent — a second run is a no-op.</li>
+<li><strong><code>dxlint explain &lt;rule-id&gt;</code></strong> and <strong><code>dxlint rules [--format json]</code></strong> over the full catalog.</li>
+<li>Exit codes: <code>0</code> pass · <code>1</code> findings at/above <code>--fail-on</code> · <code>2</code> usage.</li>
+</ul>
+<p><strong>Deferred to v1 (documented, not silently dropped):</strong> the api-tier <code>triage/gfi-freshness</code> (needs the cached GitHub API) and the container-tier <code>build/fresh-clone</code> (needs container probes) are declared in the catalog but evaluate to <em>skipped</em> with a reason, are reported under &quot;NOT EVALUATED&quot;, and stay out of the grade denominator — so the default run honestly reports <code>10/12 rules evaluated</code> at every <code>--tier</code>. Also not in v0: <code>sarif</code> format, baseline/ratchet (<code>--baseline</code>, <code>--update-baseline</code>), <code>fix --pr</code>, <code>init</code>, the Action wrapper, and <code>dxlint-rule-*</code> plugin discovery.</p>
+<p>Tests: <strong>87 passing</strong> (<code>node --test test/</code>) — per-rule pass/fail fixture pairs asserting exact findings, golden grade tests (A+ / A- / coverage denominator cases), fix idempotence + dry-run-writes-nothing, rule-crash isolation, and the determinism gate (two runs → identical JSON).</p></article>
+<aside class="aside"><div class="aside-card"><h2>At a glance</h2><dl class="fact-grid"><div class="fact"><dt>Repository</dt><dd><a href="https://github.com/shivang-jindal/dxlint" rel="noopener noreferrer">shivang-jindal/dxlint ↗</a></dd></div><div class="fact"><dt>Visibility</dt><dd>Public</dd></div><div class="fact"><dt>Language</dt><dd>JavaScript</dd></div><div class="fact"><dt>License</dt><dd>Apache-2.0</dd></div><div class="fact"><dt>Stars</dt><dd>0</dd></div><div class="fact"><dt>Open issues</dt><dd>0</dd></div><div class="fact"><dt>Last updated</dt><dd>2026-10-25</dd></div><div class="fact"><dt>Created</dt><dd>2026-10-25</dd></div><div class="fact"><dt>Package</dt><dd><code>dxlint</code></dd></div><div class="fact"><dt>Version</dt><dd>0.1.0</dd></div><div class="fact"><dt>Commands</dt><dd><code>dxlint</code></dd></div><div class="fact"><dt>Node</dt><dd>&gt;=20</dd></div><div class="fact"><dt>Runtime deps</dt><dd>0</dd></div><div class="fact"><dt>Topics</dt><dd><code>contributor-experience</code> <code>developer-experience</code> <code>linter</code> <code>onboarding</code> <code>open-source</code> <code>repository-health</code></dd></div></dl></div>
+<div class="aside-card"><h2>Links</h2><p><a class="button" href="https://github.com/shivang-jindal/dxlint" rel="noopener noreferrer">Open on GitHub ↗</a></p><p><a class="button ghost" href="../index.html">← All repositories</a></p></div>
+<div class="aside-card"><h2>More in CLI &amp; developer tools</h2><ul class="plain"><li><a href="../projects/claude-forge.html">claude-forge</a></li><li><a href="../projects/ctxc.html">ctxc</a></li><li><a href="../projects/dep-doctor.html">dep-doctor</a></li><li><a href="../projects/firstday.html">firstday</a></li></ul></div></aside></div>
+</main><footer><a class="brand" href="../index.html"><img class="brand-mark" src="../assets/nex-logo.svg" alt="NEX" width="32" height="32"><span>NEX <span class="muted">/ OPEN SOURCE</span></span></a><span>30 repositories. Independent by design.</span><a href="https://github.com/shivang-jindal">GitHub profile ↗</a><span class="copyright">© 2026</span></footer><script src="../assets/app.js" defer></script></body>
+</html>
