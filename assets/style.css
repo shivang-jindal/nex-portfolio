@@ -144,6 +144,7 @@ img { max-width: 100%; }
 .doc th, .doc td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
 .doc th { background: var(--panel-2); color: var(--text); }
 .notice { padding: 18px; border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); background: var(--panel); }
+.notice.small { padding: 11px 12px; font-size: 12px; line-height: 1.5; }
 .aside { display: grid; gap: 16px; position: sticky; top: 96px; }
 .aside-card { padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
 .aside-card h2 { margin: 0 0 14px; font-size: 15px; letter-spacing: .02em; }

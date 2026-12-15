@@ -220,7 +220,7 @@ function projectPage(r) {
 </section>
 <div class="wrap detail-layout"><article class="doc"><h2 id="overview">Repository details</h2>${doc}</article>
 <aside class="aside"><div class="aside-card"><h2>At a glance</h2>${factsHtml(r)}</div>
-<div class="aside-card"><h2>Links</h2><p><a class="button" href="${esc('https://github.com/' + r.fullName)}" rel="noopener noreferrer">Open on GitHub ↗</a></p>${r.homepage ? `<p><a class="button ghost" href="${esc(r.homepage)}" rel="noopener noreferrer">Homepage ↗</a></p>` : ''}<p><a class="button ghost" href="../index.html">← All repositories</a></p></div>
+<div class="aside-card"><h2>Links</h2><p><a class="button" href="${esc('https://github.com/' + r.fullName)}" rel="noopener noreferrer">Open on GitHub ↗</a></p>${r.homepage ? `<p><a class="button ghost" href="${esc(r.homepage)}" rel="noopener noreferrer">Live app ↗</a></p>` : ''}${r.homepage.includes('github.io') ? '<p class="notice small">Pages serves the static frontend. Features that need the Express API or a database need a backend deployment.</p>' : ''}<p><a class="button ghost" href="../index.html">← All repositories</a></p></div>
 ${others.length ? `<div class="aside-card"><h2>More in ${esc(CATEGORIES[catKey])}</h2><ul class="plain">${others.map((x) => `<li><a href="../projects/${slug(x.name)}.html">${esc(x.name)}</a></li>`).join('')}</ul></div>` : ''}</aside></div>`;
   return page(`${r.name} — NEX Open Source`, body, tag(r), base);
 }
@@ -229,7 +229,7 @@ function card(r) {
   const sub = `./projects/${slug(r.name)}.html`;
   return `<article class="card" data-category="${cat(r)}"><div class="card-top"><img src="./assets/nex-logo.svg" alt="" width="34" height="34"><span class="cat-label">${esc(CATEGORIES[cat(r)])}</span></div>
 <h3><a href="${sub}">${esc(r.name)}</a></h3><p>${esc(tag(r))}</p>
-<div class="card-meta">${badge(r.private ? 'PRIVATE' : 'PUBLIC', r.private ? 'warn' : 'ok')}<span>${esc(r.language || 'mixed')}</span>${r.stars ? `<span>★ ${r.stars}</span>` : ''}</div>
+<div class="card-meta">${badge(r.private ? 'PRIVATE' : 'PUBLIC', r.private ? 'warn' : 'ok')}${r.homepage.includes('github.io') ? badge('LIVE') : ''}<span>${esc(r.language || 'mixed')}</span>${r.stars ? `<span>★ ${r.stars}</span>` : ''}</div>
 <a class="card-link" href="${sub}">View ${esc(r.name)} project →</a></article>`;
 }
 
